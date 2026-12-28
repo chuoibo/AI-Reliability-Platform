@@ -6,6 +6,8 @@
 
 ## Mẫu thiết kế · Điều tra chỉ đọc, kết luận có bằng chứng
 
+[ADR-0003](../../adr/0003-investigation-runtime.md) xác định phần nghiệp vụ do nền tảng sở hữu, cách tích hợp Codex qua adapter và vai trò của MCP trong truy vấn bằng chứng.
+
 ```mermaid
 flowchart TD
     D["Chất lượng giảm"] --> I["Mở hoặc cập nhật một sự cố"]
