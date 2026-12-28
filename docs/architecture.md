@@ -86,22 +86,30 @@ Khởi đầu với một ứng dụng Python FastAPI cho phần nền tảng v�
 - **Khuyến nghị có bằng chứng**. Luật xác định số liệu. Model có thể tóm tắt và xếp hạng giả thuyết. Mọi nhận định phải dẫn được tới trace, câu truy vấn hoặc thay đổi release. Chỉ đọc nội dung log như dữ liệu.
 - **Chuyển sang SaaS** chỉ sau thử nghiệm cách ly tenant từ truy vấn, hàng đợi, cache, object storage tới báo cáo. Kiểm thử chéo tenant là điều kiện của Phase 07.
 
-## Cấu trúc repo dự kiến
+## Cấu trúc monorepo
 
-Hiện chỉ có README, tài liệu trong `docs/`, hình ở `docs/figures/` cùng các tệp quản lý repo ban đầu. Bảng sau mô tả nơi đặt mã khi từng phase bắt đầu. Không tạo sẵn thư mục rỗng.
+Mỗi tính năng sở hữu use case, quy tắc nghiệp vụ và adapter của mình. Package Python nằm trong `src/reliability/`. Chỉ tạo thư mục khi có nội dung. Xem [hướng dẫn thêm tính năng](../CONTRIBUTING.md) và các quyết định thiết kế.
 
-| Đường dẫn dự kiến | Tạo từ phase | Phần việc và giới hạn |
+- [ADR-0001 · Modular monolith và Ports and Adapters](adr/0001-modular-monolith.md)
+- [ADR-0002 · Môi trường Python và kiểm tra](adr/0002-python-tooling.md)
+- [ADR-0003 · Nền tảng và agent điều tra](adr/0003-investigation-runtime.md)
+
+| Đường dẫn tính từ gốc repo | Mốc | Phần việc và giới hạn |
 |---|---|---|
-| `reliability/api/` và `reliability/ingest/` | 01 | Nhận sự kiện, loại trùng, tra cứu lần chạy qua cùng API |
+| `src/reliability/api/` | 01.0 | Application factory, cấu hình HTTP dùng chung và kết nối các module |
+| `tests/integration/` · `.github/workflows/` | 01.0 | Kiểm thử ứng dụng, kiểm tra Python và wheel trên CI |
+| `src/reliability/ingest/` | 01.1 | Nhận sự kiện, loại trùng, tra cứu lần chạy qua cùng API |
 | `examples/` | 01 | Dữ liệu tham chiếu cho RAG, batch và agent. Độc lập với phần lõi |
 | `adapters/` | 01–04 | Ánh xạ nguồn dữ liệu và cách lấy nhãn theo nghiệp vụ |
 | `contracts/` | 01 | Hợp đồng API, sau đó bổ sung sự kiện nghiệp vụ và phiên bản |
-| `deploy/local/` · `.github/workflows/` | 01 | Compose và kiểm tra PR, bổ sung luồng deploy từ 02 |
+| `deploy/local/` | 01.4 | Docker và Compose cho lab |
 | `infra/terraform/` | 02 | Bootstrap, tài nguyên dùng chung và môi trường tạm thời có state tách biệt |
 | `deploy/kubernetes/` | 02 | Cấu hình ứng dụng, các môi trường và chính sách GitOps |
 | `observability/` | 03 | Collector, dashboard, quy tắc cảnh báo |
-| `reliability/evaluation/` · `reliability/replay/` | 04 | Đo chất lượng, chi phí và chạy lại từng cặp |
-| `reliability/incidents/` · `web/` | 05 | Giả thuyết, bằng chứng, API truy vấn và giao diện người trực |
+| `src/reliability/evaluation/` · `src/reliability/replay/` · `src/reliability/costs/` | 04 | Đo chất lượng, chi phí và chạy lại từng cặp |
+| `src/reliability/incidents/` · `web/` | 05 | Giả thuyết, bằng chứng, API truy vấn và giao diện người trực |
+| `src/reliability/agents/` · `src/reliability/mcp/` | 05 | Điều phối điều tra, adapter runtime và công cụ chỉ đọc |
+| `src/reliability/releases/` | 06 | Quyết định phát hành, kiểm tra tương thích và xác minh sau phục hồi |
 | `tests/scenarios/` | 01–06 | Kịch bản nghiệm thu xuyên dịch vụ, phân biệt dữ liệu giả và kết quả thật |
 
 Một PR có thể thay đổi hợp đồng, dịch vụ và bài kiểm tra liên quan. Mỗi dịch vụ sở hữu kiểm thử đơn vị của mình. Lõi đánh giá chỉ cần mã ca, phiên bản, bằng chứng và kết quả chuẩn hóa theo [hợp đồng chung](phases/01-core/specification.md).
