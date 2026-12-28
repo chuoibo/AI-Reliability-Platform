@@ -4,7 +4,15 @@
 
 ![Kỹ sư kiểm tra các máy chủ và đường kết nối trong phòng máy](figures/cloud.webp)
 
-**Mức độ hiện tại** · Tài liệu thiết kế. Chưa tạo workflow, liên kết tài khoản, đăng ký domain, áp dụng Terraform hoặc vận hành cluster.
+**Mức độ hiện tại** · [Workflow CI](../.github/workflows/ci.yml) của Phase 01.0 chạy trên pull request và khi push vào `main`. Runner dùng uv, Python 3.13 và quyền đọc repo. Phần triển khai AWS bên dưới vẫn là thiết kế.
+
+| Bước hiện có | Điều kiện đạt |
+|---|---|
+| `make setup` | Cài được môi trường theo `.python-version` và `uv.lock` mà không cập nhật lockfile |
+| `make check` | Ruff lint và format, mypy strict và toàn bộ pytest đều đạt |
+| `make build` | Cài wheel mới với dependency runtime trong môi trường riêng, xác nhận tương thích và khởi tạo được ứng dụng |
+
+CI dừng khi một bước thất bại. Workflow chưa xuất bản artifact, build image hay kết nối cloud. Chạy lại ba lệnh trên từ gốc repo để kiểm tra local.
 
 ## 1. Môi trường và trách nhiệm
 

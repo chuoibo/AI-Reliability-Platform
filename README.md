@@ -20,7 +20,7 @@ make dev
 
 Mở [Swagger UI](http://127.0.0.1:8000/docs) hoặc [OpenAPI JSON](http://127.0.0.1:8000/openapi.json). Danh sách endpoint nghiệp vụ còn trống ở 01.0. Nhấn Ctrl+C để dừng server. Bước này chạy độc lập với database, Docker, GPU và tài khoản cloud.
 
-Dùng `make build` để tạo wheel trong `dist/` và kiểm tra ứng dụng trong môi trường chỉ có các thư viện runtime. Xem [hướng dẫn đóng góp](CONTRIBUTING.md) để thêm feature và chạy từng lệnh kiểm tra.
+Dùng `make build` để tạo wheel trong `dist/` và kiểm tra ứng dụng trong môi trường chỉ có các thư viện runtime. [GitHub Actions](.github/workflows/ci.yml) chạy `make setup`, `make check` và `make build` cho mỗi pull request và khi push vào `main`. Xem [hướng dẫn đóng góp](CONTRIBUTING.md) để thêm feature và chạy từng lệnh kiểm tra.
 
 ## Cùng một nền tảng, nhiều bài toán
 
