@@ -6,7 +6,7 @@
 
 ## Luồng dữ liệu từ ứng dụng đến quyết định phát hành
 
-Đây là **kiến trúc đích của MVP** ở Phase 06. Các thành phần trong sơ đồ chưa được triển khai. Đọc theo ba khối. Ứng dụng phục vụ người dùng, bộ thu lưu bằng chứng, còn nền tảng giúp người trực ra quyết định.
+Đây là **kiến trúc đích của MVP** ở Phase 06. Mốc 01.0 đã có [application factory](../src/reliability/api/app.py) khởi tạo FastAPI. Sơ đồ mô tả ba khối dự kiến. Ứng dụng phục vụ người dùng, bộ thu lưu bằng chứng, còn nền tảng giúp người trực ra quyết định.
 
 ```mermaid
 flowchart TB

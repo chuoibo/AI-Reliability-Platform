@@ -10,7 +10,7 @@
 
 | Môi trường | Phạm vi dự kiến | Khi nào sử dụng |
 |---|---|---|
-| Local | Docker Compose, PostgreSQL và dữ liệu giả, sau đó Kubernetes local | Vòng lặp phát triển hằng ngày từ 01 |
+| Local | Python và uv ở 01.0, PostgreSQL ở 01.2, Docker Compose ở 01.4, sau đó Kubernetes local | Vòng lặp phát triển hằng ngày từ 01 |
 | CI | Runner tạm thời với bộ kiểm thử độc lập, không giữ quyền cloud mặc định | Kiểm tra PR từ 01 |
 | AWS staging | Một sandbox, một vùng, EKS theo phiên, image từ ECR | Diễn tập deploy từ 02 và kiểm chứng MVP đến 06 |
 | Pilot | Môi trường tách biệt với staging, dữ liệu có thỏa thuận | Sau khi nghiệm thu cách ly ở 07 |

@@ -6,7 +6,21 @@
 
 AI Reliability Platform giúp các đội phát triển giám sát hệ thống AI từ hạ tầng đến kết quả thực tế. Nền tảng liên kết dữ liệu vận hành, chất lượng model, hành vi agent, chi phí và lịch sử phát hành để phát hiện suy giảm, điều tra nguyên nhân và đề xuất xử lý.
 
-> **Phase 00 · Đang thiết kế phạm vi.** Repo hiện chỉ chứa tài liệu và hình minh họa. Các dịch vụ, pipeline, dashboard và môi trường AWS dưới đây đều là kế hoạch. Chưa có chương trình để chạy hay tài nguyên cloud được tạo.
+> **Phase 01.0 · Nền móng Python.** FastAPI chạy được trên máy phát triển. Mốc 01.1 sẽ thêm API nhận sự kiện và tra cứu lần chạy. Dashboard, tích hợp model và triển khai AWS vẫn nằm trong kế hoạch.
+
+## Chạy thử trên máy
+
+Cần Git, GNU Make và [uv](https://docs.astral.sh/uv/getting-started/installation/) trong môi trường Linux, macOS hoặc WSL. Chạy các lệnh sau ở gốc repo. uv sẽ dùng Python 3.13 và cài các thư viện đã khóa vào `.venv`.
+
+```bash
+make setup
+make check
+make dev
+```
+
+Mở [Swagger UI](http://127.0.0.1:8000/docs) hoặc [OpenAPI JSON](http://127.0.0.1:8000/openapi.json). Danh sách endpoint nghiệp vụ còn trống ở 01.0. Nhấn Ctrl+C để dừng server. Bước này chạy độc lập với database, Docker, GPU và tài khoản cloud.
+
+Dùng `make build` để tạo wheel trong `dist/` và kiểm tra ứng dụng trong môi trường chỉ có các thư viện runtime. Xem [hướng dẫn đóng góp](CONTRIBUTING.md) để thêm feature và chạy từng lệnh kiểm tra.
 
 ## Cùng một nền tảng, nhiều bài toán
 
@@ -22,7 +36,7 @@ AI Reliability Platform giúp các đội phát triển giám sát hệ thống 
 
 1. **Hiểu bài toán** · Đọc [Scope of Work](docs/scope-of-work.md) để xem ai sử dụng, dữ liệu nào cần thu và tiêu chí để gọi là MVP.
 2. **Hiểu hệ thống** · Xem [kiến trúc](docs/architecture.md) và [luồng deploy AWS](docs/delivery.md). Tìm đường đi từ một thay đổi model tới quyết định giữ hay quay lại.
-3. **Chuẩn bị code** · Đọc [đặc tả bài đầu](docs/phases/01-core/specification.md) và [bộ ca nghiệm thu](docs/acceptance.md). Bắt đầu bằng Reliability API nhận sự kiện và đọc lại kết quả của hai loại workload. Chưa cần GPU hay tài khoản AWS.
+3. **Phát triển tính năng đầu tiên** · Đọc [đặc tả 01.1](docs/phases/01-core/specification.md) và [bộ ca nghiệm thu](docs/acceptance.md). Bắt đầu bằng Reliability API nhận sự kiện và đọc lại kết quả của hai loại workload.
 
 ## Phạm vi của từng phase
 

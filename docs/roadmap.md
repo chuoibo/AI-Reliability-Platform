@@ -2,7 +2,7 @@
 
 [Trang đầu](../README.md) · [Kiến trúc](architecture.md) · [AWS và CI/CD](delivery.md)
 
-**Trạng thái hiện tại** · Phase 00 đang được rà soát. Từ Phase 01 trở đi đều chưa triển khai. Các ô nghiệm thu trong từng README mô tả công việc tương lai.
+**Trạng thái hiện tại** · [Phase 01.0](phases/01-core/README.md) đã có package Python, FastAPI và kiểm tra local. [Mốc 01.1](phases/01-core/specification.md) tiếp theo sẽ nhận và đọc sự kiện trong bộ nhớ. Việc chạy được ứng dụng ở 01.0 chưa xác nhận các tiêu chí nghiệp vụ của Phase 00 hay các ca nghiệm thu R01–R08.
 
 [Đặc tả phạm vi và mức tải thử](scope-of-work.md) · [Ma trận yêu cầu và ca kiểm tra](acceptance.md)
 

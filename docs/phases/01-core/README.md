@@ -6,6 +6,12 @@
 
 **Đọc trước khi code** · [Đặc tả bản đầu](specification.md) · [Các nghiệp vụ tham chiếu](../../workloads.md) · [Ca nghiệm thu A01–A04](../../acceptance.md)
 
+## 01.0 · Nền móng ứng dụng
+
+[Application factory](../../../src/reliability/api/app.py) khởi tạo FastAPI riêng cho từng server hoặc test. [Các kiểm thử tích hợp](../../../tests/integration/test_app.py) kiểm tra phiên bản trong OpenAPI, liên kết từ Swagger UI và việc cách ly trạng thái giữa hai app. Xem [hướng dẫn phát triển](../../../CONTRIBUTING.md) để chạy hoặc đóng gói.
+
+Mốc 01.0 kiểm tra khả năng chạy ứng dụng. Các ca A01–A04 cần đường ghi, đọc và dữ liệu mẫu từ những mốc tiếp theo.
+
 ## Mẫu thiết kế · Ports and Adapters
 
 ```mermaid
@@ -27,6 +33,7 @@ Mỗi adapter biết cách lấy bằng chứng của ứng dụng mình. Lõi c
 
 | Thứ tự | Việc sẽ làm | Xem xét độc lập khi |
 |---|---|---|
+| 01.0 | Thiết lập Python, application factory, kiểm thử cơ bản và CI | Cài từ lockfile, mở Swagger và chạy ứng dụng từ wheel trong môi trường sạch |
 | 01.1 | Định nghĩa một sự kiện có phiên bản và API nhận, đọc theo mã lần chạy. Dùng dữ liệu giả và bộ nhớ tạm | Cùng giao diện nhận được RAG và phân loại batch. Không bắt buộc công cụ, HTTP của workload hoặc giao dịch |
 | 01.2 | Thêm PostgreSQL, migration, quy tắc ghi lặp, sự kiện đến muộn và lịch sử nhãn | Khởi động lại vẫn truy ra đúng dữ liệu và không đếm trùng |
 | 01.3 | Lập ba bộ dữ liệu mẫu cho RAG, phân loại và agent. Xác định kết quả theo chính sách từng tác vụ | Cùng lõi truy vấn được cả ba, kể cả khi chỉ có điểm số hoặc chưa có nhãn |
