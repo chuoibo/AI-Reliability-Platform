@@ -16,7 +16,7 @@ Mốc 01.0 kiểm tra khả năng chạy ứng dụng. Các ca A01–A04 cần �
 
 [Event Contract v1](../../../contracts/events/v1/README.md) mô tả ba loại sự kiện, các trường bắt buộc và cách thử với năm JSON mẫu. [Domain](../../../src/reliability/ingest/domain.py) kiểm tra quy tắc cho một sự kiện. [Pydantic](../../../src/reliability/ingest/schemas.py) kiểm tra dữ liệu đầu vào và chuyển sang domain với danh tính do bên nhận cung cấp.
 
-[Kho RAM](../../../src/reliability/ingest/adapters/memory.py) triển khai [`EventRepository`](../../../src/reliability/ingest/ports.py). `get_by_key(EventKey)` trả về bản ghi đầu tiên được chấp nhận hoặc `None`. `list_by_run(RunKey)` trả về một tuple theo thứ tự ghi thành công, kể cả khi sự kiện kết thúc đến trước sự kiện bắt đầu. Nếu chưa có dữ liệu, kết quả là `()`. Bước tổng hợp trạng thái lần chạy và các endpoint HTTP sẽ được bổ sung sau.
+[Kho RAM](../../../src/reliability/ingest/adapters/memory.py) triển khai [`EventRepository`](../../../src/reliability/ingest/ports.py). `get_by_key(EventKey)` trả về bản ghi đầu tiên được chấp nhận hoặc `None`. `list_by_run(RunKey)` trả về một tuple theo thứ tự ghi thành công, kể cả khi sự kiện kết thúc đến trước sự kiện bắt đầu. Nếu chưa có dữ liệu, kết quả là `()`. Có thể dùng [hai hàm Python](../../../src/reliability/ingest/application.py) để ghi sự kiện và đọc bản tổng hợp. Các endpoint HTTP sẽ được bổ sung sau.
 
 ### Thử ghi sự kiện vào RAM
 
@@ -58,6 +58,59 @@ Kết quả lần lượt là `created`, `duplicate`, `event_conflict` và `1`. 
 | `created` | Qua các bước kiểm tra trên. Kho ghi thêm đúng một sự kiện. |
 
 `max_events` giới hạn tổng số sự kiện trong một kho. Mặc định `None` nghĩa là không đặt giới hạn, khi đặt cần dùng số nguyên dương. Các coroutine dùng chung một kho trên cùng vòng lặp `asyncio` có thể ghi đồng thời. Mỗi kho có dữ liệu riêng, các worker không chia sẻ RAM và dữ liệu mất khi khởi động lại tiến trình.
+
+### Tổng hợp một lần chạy
+
+Sau `make setup`, chạy ví dụ sau ở gốc repo. Đọc kết quả ngay khi chatbot trả lời, sau đó đọc lại khi người chấm đã gửi đánh giá.
+
+```bash
+uv run --locked python - <<'PY'
+import asyncio
+from pathlib import Path
+
+from reliability.ingest.adapters.memory import InMemoryEventRepository
+from reliability.ingest.application import get_run, ingest_event
+from reliability.ingest.domain import SourceContext
+from reliability.ingest.schemas import EventV1
+
+
+async def main():
+    repo = InMemoryEventRepository()
+    context = SourceContext("support", "lab")
+    examples = Path("contracts/events/v1/examples")
+    for name in ("rag-completed", "rag-evaluated"):
+        body = (examples / f"{name}.json").read_bytes()
+        event = EventV1.model_validate_json(body).to_domain(context)
+        await ingest_event(repo, event)
+        run = await get_run(repo, event.run_key)
+        print(run.execution.status, run.ai_quality.status, run.business_outcome.status)
+        for metric in run.ai_quality.metrics:
+            print(metric.metric_name, metric.label, metric.score)
+
+
+asyncio.run(main())
+PY
+```
+
+```text
+success pending pending
+success recorded pending
+groundedness fail 0.25
+```
+
+Chatbot thực thi thành công. Người chấm đánh giá câu trả lời thiếu căn cứ. Kết quả nghiệp vụ vẫn đang chờ. [Kiểm thử tích hợp](../../../tests/integration/test_ingest.py) chạy cả năm JSON mẫu để kiểm tra thêm trường hợp batch dùng cùng mã run.
+
+`ingest_event(repo, event)` ghi giờ nhận theo UTC và trả kết quả của kho. `get_run(repo, run_key)` trả `None` khi chưa có sự kiện. Mỗi lần đọc, [`aggregate_run`](../../../src/reliability/ingest/aggregation.py) tính lại `RunSummary` từ các bản ghi hiện có. `events` giữ nguyên thứ tự ghi, nguồn, nội dung và giờ nhận để tra lại bằng chứng.
+
+| Thành phần | Cách đọc |
+|---|---|
+| `execution` | Có bắt đầu và chưa kết thúc thì `running`. Chỉ có đánh giá thì `unknown`. Có kết thúc thì dùng trạng thái và `duration_ms` do nguồn gửi, kể cả khi thiếu sự kiện bắt đầu. |
+| `ai_quality` và `business_outcome` | Mỗi nhóm có trạng thái `pending` khi chưa có đánh giá và `recorded` khi đã có bằng chứng. Xem từng phần tử trong `metrics` để biết kết quả. |
+| `metrics` | Tách theo tên tiêu chí và phiên bản chấm. Giữ `known`, `unknown` hoặc `not_applicable` cùng dữ liệu tương ứng. Điểm `0` hợp lệ. Chỉ hiển thị nhãn do nguồn cung cấp. |
+
+Thời điểm bắt đầu và kết thúc lấy từ `occurred_at`. Khi nhiều sự kiện nhất quán, dùng giờ bắt đầu sớm nhất và giờ kết thúc muộn nhất. Nếu các sự kiện kết thúc khác trạng thái hoặc thời lượng, `execution.status` là `unknown`, để trống giờ kết thúc và thời lượng.
+
+Với cùng tiêu chí và phiên bản, một nguồn có thể cung cấp điểm và nguồn khác bổ sung nhãn. Nếu có trạng thái, nhãn, điểm hoặc đơn vị mâu thuẫn, chỉ tiêu chí đó chuyển thành `unknown` kèm lý do. Lịch sử vẫn giữ đủ các bản ghi.
 
 ## Mẫu thiết kế · Ports and Adapters
 

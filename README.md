@@ -6,7 +6,7 @@
 
 AI Reliability Platform giúp các đội phát triển giám sát hệ thống AI từ hạ tầng đến kết quả thực tế. Nền tảng liên kết dữ liệu vận hành, chất lượng model, hành vi agent, chi phí và lịch sử phát hành để phát hiện suy giảm, điều tra nguyên nhân và đề xuất xử lý.
 
-> **Phase 01.1 · Đang phát triển.** Có thể kiểm tra JSON của RAG và batch theo [Event Contract v1](contracts/events/v1/README.md), [lưu vào RAM và thử gửi trùng](docs/phases/01-core/README.md#thử-ghi-sự-kiện-vào-ram) bằng Python. Bước tiếp theo là tổng hợp trạng thái lần chạy và thêm API ghi, đọc.
+> **Phase 01.1 · Đang phát triển.** Có thể kiểm tra JSON của RAG và batch theo [Event Contract v1](contracts/events/v1/README.md), [lưu vào RAM](docs/phases/01-core/README.md#thử-ghi-sự-kiện-vào-ram) và [đọc kết quả từng lần chạy](docs/phases/01-core/README.md#tổng-hợp-một-lần-chạy) bằng Python. Bước tiếp theo là thêm API HTTP để ghi và đọc dữ liệu.
 
 ## Chạy thử trên máy
 

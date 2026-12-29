@@ -73,7 +73,7 @@ JSON chỉ nhận các trường đã khai báo, kể cả trong đối tượng
 | `unknown` | Bắt buộc có `reason` giải thích vì sao chưa thể kết luận. Bỏ `score`, `unit` và `label`. |
 | `not_applicable` | Tiêu chí không áp dụng. Bỏ `score`, `unit` và `label`. |
 
-`reason` là tùy chọn với hai trạng thái còn lại. Các trường mô tả dạng chuỗi phải có nội dung. Khi chưa có đánh giá, chỉ gửi sự kiện thực thi. Trạng thái chờ `pending` sẽ do bước tổng hợp lần chạy suy ra.
+`reason` là tùy chọn với hai trạng thái còn lại. Các trường mô tả dạng chuỗi phải có nội dung. Khi chưa có đánh giá, chỉ gửi sự kiện thực thi. Bước [tổng hợp lần chạy](../../../docs/phases/01-core/README.md#tổng-hợp-một-lần-chạy) suy ra `pending` cho nhóm chưa có đánh giá. Trường `evaluation.status` trong JSON đầu vào chỉ nhận ba giá trị trong bảng.
 
 ## Ví dụ dữ liệu bị từ chối
 

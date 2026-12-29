@@ -2,7 +2,7 @@
 
 [Trang đầu](../README.md) · [Kiến trúc](architecture.md) · [AWS và CI/CD](delivery.md)
 
-**Trạng thái hiện tại** · Sau nền móng FastAPI và [CI](delivery.md) ở 01.0, [mốc 01.1](phases/01-core/specification.md) đã có [hợp đồng v1](../contracts/events/v1/README.md) và [kho RAM](phases/01-core/README.md#thử-ghi-sự-kiện-vào-ram) để loại trùng, phát hiện xung đột và đọc sự kiện theo lần chạy. Tiếp theo là tổng hợp trạng thái lần chạy và thêm API ghi, đọc. Các ca nghiệm thu đầu cuối A01–A04 vẫn chưa hoàn thành.
+**Trạng thái hiện tại** · [Mốc 01.1](phases/01-core/specification.md) đã có [hợp đồng v1](../contracts/events/v1/README.md), [kho RAM](phases/01-core/README.md#thử-ghi-sự-kiện-vào-ram) và hai hàm Python để [nhận sự kiện và tổng hợp một lần chạy](phases/01-core/README.md#tổng-hợp-một-lần-chạy). Tiếp theo là kết nối hai hàm này với FastAPI. Các ca nghiệm thu đầu cuối A01–A04 vẫn chưa hoàn thành.
 
 [Đặc tả phạm vi và mức tải thử](scope-of-work.md) · [Ma trận yêu cầu và ca kiểm tra](acceptance.md)
 
