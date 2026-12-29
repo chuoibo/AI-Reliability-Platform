@@ -6,7 +6,7 @@
 
 AI Reliability Platform giúp các đội phát triển giám sát hệ thống AI từ hạ tầng đến kết quả thực tế. Nền tảng liên kết dữ liệu vận hành, chất lượng model, hành vi agent, chi phí và lịch sử phát hành để phát hiện suy giảm, điều tra nguyên nhân và đề xuất xử lý.
 
-> **Phase 01.1 · Đang phát triển.** Có thể kiểm tra JSON của RAG và batch theo [Event Contract v1](contracts/events/v1/README.md), [lưu vào RAM](docs/phases/01-core/README.md#thử-ghi-sự-kiện-vào-ram) và [đọc kết quả từng lần chạy](docs/phases/01-core/README.md#tổng-hợp-một-lần-chạy) bằng Python. Bước tiếp theo là thêm API HTTP để ghi và đọc dữ liệu.
+> **Phase 01.1 · API trên máy.** Có thể [gửi sự kiện và đọc kết quả từng lần chạy qua HTTP](docs/phases/01-core/README.md#thử-api-trên-máy) với dữ liệu giả của RAG và batch. API dùng danh tính cố định, chưa xác thực hay giới hạn tần suất. Chỉ chạy trên máy cá nhân. Dữ liệu trong RAM mất khi server khởi động lại.
 
 ## Chạy thử trên máy
 
@@ -18,7 +18,7 @@ make check
 make dev
 ```
 
-Mở [Swagger UI](http://127.0.0.1:8000/docs) hoặc [OpenAPI JSON](http://127.0.0.1:8000/openapi.json). Danh sách endpoint nghiệp vụ hiện còn trống. Nhấn Ctrl+C để dừng server. Có thể [chạy thử năm JSON mẫu](contracts/events/v1/README.md) trực tiếp bằng Python, độc lập với server, database và tài khoản cloud.
+Mở [Swagger UI](http://127.0.0.1:8000/docs). Gửi mẫu có sẵn ở `POST /v1/events` rồi dùng `GET /v1/workloads/{workload_id}/runs/{run_id}` với `rag-chatbot` và `run-001`. Nhấn Ctrl+C để dừng server. Xem [OpenAPI JSON](http://127.0.0.1:8000/openapi.json) hoặc [chạy thử năm JSON mẫu bằng Python](contracts/events/v1/README.md).
 
 Dùng `make build` để tạo wheel trong `dist/` và kiểm tra ứng dụng trong môi trường chỉ có các thư viện runtime. [GitHub Actions](.github/workflows/ci.yml) chạy `make setup`, `make check` và `make build` cho mỗi pull request và khi push vào `main`. Xem [hướng dẫn đóng góp](CONTRIBUTING.md) để thêm feature và chạy từng lệnh kiểm tra.
 

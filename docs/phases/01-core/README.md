@@ -16,9 +16,33 @@ Mốc 01.0 kiểm tra khả năng chạy ứng dụng. Các ca A01–A04 cần �
 
 [Event Contract v1](../../../contracts/events/v1/README.md) mô tả ba loại sự kiện, các trường bắt buộc và cách thử với năm JSON mẫu. [Domain](../../../src/reliability/ingest/domain.py) kiểm tra quy tắc cho một sự kiện. [Pydantic](../../../src/reliability/ingest/schemas.py) kiểm tra dữ liệu đầu vào và chuyển sang domain với danh tính do bên nhận cung cấp.
 
-[Kho RAM](../../../src/reliability/ingest/adapters/memory.py) triển khai [`EventRepository`](../../../src/reliability/ingest/ports.py). `get_by_key(EventKey)` trả về bản ghi đầu tiên được chấp nhận hoặc `None`. `list_by_run(RunKey)` trả về một tuple theo thứ tự ghi thành công, kể cả khi sự kiện kết thúc đến trước sự kiện bắt đầu. Nếu chưa có dữ liệu, kết quả là `()`. Có thể dùng [hai hàm Python](../../../src/reliability/ingest/application.py) để ghi sự kiện và đọc bản tổng hợp. Các endpoint HTTP sẽ được bổ sung sau.
+[Router HTTP](../../../src/reliability/ingest/api.py) gọi [hai hàm Python](../../../src/reliability/ingest/application.py) để ghi sự kiện và đọc bản tổng hợp. Mỗi lần gọi `create_app()` tạo một [kho RAM](../../../src/reliability/ingest/adapters/memory.py) riêng. Khởi động lại server hoặc để `make dev` tự tải lại mã sẽ làm mất dữ liệu.
+
+### Thử API trên máy
+
+Chạy `make setup` và `make dev` ở gốc repo. Chỉ dùng dữ liệu giả trên `127.0.0.1:8000`. Server dùng chung danh tính `support` / `local-dev` cho mọi người gọi. Chưa có xác thực, phân quyền theo người dùng, giới hạn tần suất hay HTTPS. Lệnh `make dev` tắt access log của Uvicorn để tránh ghi đường dẫn và tham số truy vấn.
+
+1. Mở [Swagger UI](http://127.0.0.1:8000/docs), chọn `POST /v1/events` → **Try it out** → **Execute** với mẫu có sẵn. Lần đầu nhận `201`. Gửi lại nhận `200`.
+2. Ở `GET /v1/workloads/{workload_id}/runs/{run_id}`, nhập `rag-chatbot` và `run-001`. Kết quả kỹ thuật là `success`, cả hai nhóm đánh giá đang `pending`.
+3. Dán [JSON đánh giá RAG](../../../contracts/events/v1/examples/rag-evaluated.json) vào POST rồi gọi lại GET. Tiêu chí `groundedness` có nhãn `fail` và điểm `0.25`. Mục `events` giữ cả hai sự kiện.
+
+Để thử bằng `curl`, mở terminal thứ hai ở gốc repo. Dùng một server vừa khởi động nếu muốn kiểm tra đúng các mã bên dưới.
+
+```bash
+base=http://127.0.0.1:8000/v1
+for name in rag-completed batch-completed rag-completed rag-evaluated rag-started; do
+    curl -sS -w '\nHTTP %{http_code}\n' -H 'Content-Type: application/json' \
+        --data-binary "@contracts/events/v1/examples/$name.json" "$base/events"
+done
+curl -sS "$base/workloads/rag-chatbot/runs/run-001" | uv run --locked python -m json.tool
+curl -sS "$base/workloads/ticket-batch/runs/run-001" | uv run --locked python -m json.tool
+```
+
+Năm lượt ghi trả `201`, `201`, `200`, `201`, `201`. RAG có ba sự kiện dù bản kết thúc đến trước bản bắt đầu. Batch có một sự kiện và đang chờ đánh giá. Xem [đặc tả HTTP](specification.md#4-giao-diện-http) và [kiểm thử tích hợp](../../../tests/integration/test_ingest_http.py) để tra trường trả về và các mã lỗi.
 
 ### Thử ghi sự kiện vào RAM
+
+Kho triển khai [`EventRepository`](../../../src/reliability/ingest/ports.py). `get_by_key(EventKey)` trả về bản ghi đầu tiên được chấp nhận hoặc `None`. `list_by_run(RunKey)` trả về một tuple theo thứ tự ghi thành công, hoặc `()` nếu chưa có dữ liệu.
 
 Chạy ở gốc repo sau `make setup`. Ví dụ gửi cùng sự kiện hai lần rồi thử thay đổi nội dung nhưng giữ nguyên khóa.
 

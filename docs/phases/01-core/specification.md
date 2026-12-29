@@ -39,19 +39,32 @@ Xem [từ điển trường và JSON mẫu v1](../../../contracts/events/v1/READ
 
 **Tương thích** · Thêm trường tùy chọn không đổi ý nghĩa cũ. Thay kiểu, đơn vị hoặc cách hiểu một trường cần phiên bản mới và kế hoạch chuyển dữ liệu. Không dùng tên model làm ID phát hành duy nhất.
 
-## 4. Giao diện HTTP dự kiến của nền tảng
+## 4. Giao diện HTTP
 
 Giao diện nhận HTTP không buộc ứng dụng nguồn phải là dịch vụ HTTP. Một adapter có thể đọc file kết quả batch rồi gửi sự kiện theo mẫu.
 
-| Đường dẫn | Mục tiêu | Kết quả mong đợi |
+| Đường dẫn đã có ở 01.1 | Mục tiêu | Kết quả |
 |---|---|---|
-| POST /v1/events | Nhận một sự kiện | 201 khi tạo mới, 200 khi nhận lại nội dung giống hệt, 409 khi cùng ID khác nội dung, 422 khi vi phạm hợp đồng |
+| POST /v1/events | Nhận một JSON theo hợp đồng v1 | 201 khi tạo mới, 200 khi gửi lặp, 409 khi xung đột sự kiện hoặc lần chạy, 413 khi quá kích thước, 422 khi dữ liệu sai, 503 khi kho đầy |
 | GET /v1/workloads/{workload_id}/runs/{run_id} | Tra một lần chạy trong project hiện tại | 200 có trạng thái, release, sự kiện và đánh giá. 404 khi không có trong phạm vi được đọc |
+
+POST thành công trả `result` (`created` hoặc `duplicate`), `event_id`, `workload_id` và `run_id`. GET trả thông tin định danh, `execution`, `ai_quality`, `business_outcome` và toàn bộ `events` theo thứ tự ghi. Mỗi sự kiện chứa dữ liệu đã kiểm tra, `source_id` và `received_at`. Các mốc thời gian dùng UTC. Khi thử qua HTTP, chọn `workload_id` và `run_id` dùng được trong một đoạn đường dẫn URL, chẳng hạn `rag-chatbot` và `run-001`.
+
+Khi sai dữ liệu, `error.fields` chỉ liệt kê tên trường công khai xác định được. Ví dụ khi thời lượng âm, API trả HTTP 422 cùng JSON sau.
+
+```json
+{"error":{"code":"validation_error","message":"Invalid event data","fields":["execution.duration_ms"]}}
+```
+
+Các mã lỗi còn lại gồm `event_conflict`, `run_conflict`, `payload_too_large`, `capacity_exceeded` và `run_not_found`. [Application factory](../../../src/reliability/api/app.py) nhận `max_request_bytes` (mặc định 16 KiB) và `max_events` (mặc định 10.000 sự kiện mỗi app). Giới hạn kích thước áp dụng cả với dữ liệu gửi từng phần. Kho đầy vẫn nhận diện được bản gửi lặp và xung đột.
+
+`get_source_context()` cố định project `support` và nguồn `local-dev` cho [bài thử trên máy](README.md#thử-api-trên-máy). Client không được thêm `project_id`, `source_id` hay `received_at` vào JSON. Trước khi cho phép kết nối ngoài môi trường thử cần xác thực nguồn, phân quyền, giới hạn lưu lượng và dùng HTTPS.
+
+| Đường dẫn dự kiến | Mục tiêu | Kết quả mong đợi |
+|---|---|---|
 | GET /v1/workloads/{workload_id}/runs | Lọc theo release và khoảng thời gian từ 01.2 | Sắp xếp ổn định, phân trang, không trộn project. Không có kết quả trả danh sách rỗng |
 | GET /health/live | Kiểm tra tiến trình từ 01.4 | 200 nếu còn phản hồi, độc lập với PostgreSQL |
 | GET /health/ready | Kiểm tra khả năng nhận sự kiện từ 01.4 | 503 nếu không thể lưu theo cam kết. Không tiết lộ thông tin kết nối |
-
-Ở local dùng các danh tính thử cố định. Trước khi nhận kết nối từ ngoài môi trường thử phải xác thực nguồn, giới hạn kích thước, lưu lượng và trường được phép.
 
 ## 5. Sự kiện đến muộn, lặp và xung đột
 

@@ -1,7 +1,8 @@
-"""Public JSON input contract for event schema version 1."""
+"""Version 1 event input contract and HTTP response models."""
 
 import json
 import re
+from datetime import datetime
 from typing import Annotated, Literal
 
 from pydantic import (
@@ -14,6 +15,7 @@ from pydantic import (
     RootModel,
 )
 
+from .aggregation import EvaluationGroup, ExecutionSummary, MetricSummary, RunSummary
 from .domain import (
     Evaluation,
     EvaluationKind,
@@ -26,6 +28,7 @@ from .domain import (
     SourceContext,
     normalize_utc,
 )
+from .ports import SaveResult, StoredEvent
 
 # Reject finer precision instead of silently collapsing distinct instants in datetime.
 _TIMESTAMP = (
@@ -150,6 +153,83 @@ class EventV1(RootModel[EventBody]):
             occurred_at=body.occurred_at,
             execution=execution,
             evaluation=evaluation,
+        )
+
+
+class EventReceipt(BaseModel):
+    result: Literal[SaveResult.CREATED, SaveResult.DUPLICATE]
+    event_id: str
+    workload_id: str
+    run_id: str
+
+
+class EventEvidence(BaseModel):
+    """Validated event fields with the original source and receipt timestamp."""
+
+    schema_version: int
+    source_id: str
+    event_id: str
+    event_type: EventType
+    workload_id: str
+    release_id: str
+    task_id: str
+    run_id: str
+    occurred_at: datetime
+    received_at: datetime
+    execution: Execution | None
+    evaluation: Evaluation | None
+
+    @classmethod
+    def from_record(cls, record: StoredEvent) -> "EventEvidence":
+        event = record.event
+        return cls(
+            schema_version=event.schema_version,
+            source_id=event.context.source_id,
+            event_id=event.event_id,
+            event_type=event.event_type,
+            workload_id=event.workload_id,
+            release_id=event.release_id,
+            task_id=event.task_id,
+            run_id=event.run_id,
+            occurred_at=event.occurred_at,
+            received_at=record.received_at,
+            execution=event.execution,
+            evaluation=event.evaluation,
+        )
+
+
+class EvaluationGroupResponse(BaseModel):
+    status: Literal["pending", "recorded"]
+    metrics: tuple[MetricSummary, ...]
+
+    @classmethod
+    def from_group(cls, group: EvaluationGroup) -> "EvaluationGroupResponse":
+        return cls(status=group.status, metrics=group.metrics)
+
+
+class RunResponse(BaseModel):
+    project_id: str
+    workload_id: str
+    run_id: str
+    task_id: str
+    release_id: str
+    execution: ExecutionSummary
+    ai_quality: EvaluationGroupResponse
+    business_outcome: EvaluationGroupResponse
+    events: tuple[EventEvidence, ...]
+
+    @classmethod
+    def from_summary(cls, summary: RunSummary) -> "RunResponse":
+        return cls(
+            project_id=summary.project_id,
+            workload_id=summary.workload_id,
+            run_id=summary.run_id,
+            task_id=summary.task_id,
+            release_id=summary.release_id,
+            execution=summary.execution,
+            ai_quality=EvaluationGroupResponse.from_group(summary.ai_quality),
+            business_outcome=EvaluationGroupResponse.from_group(summary.business_outcome),
+            events=tuple(EventEvidence.from_record(record) for record in summary.events),
         )
 
 

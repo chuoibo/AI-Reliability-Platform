@@ -9,7 +9,7 @@ export-contracts:
 
 dev:
 	uv run --locked uvicorn reliability.api.app:create_app --factory \
-		--reload --reload-dir src --host 127.0.0.1 --port 8000
+		--reload --reload-dir src --host 127.0.0.1 --port 8000 --no-access-log
 
 format:
 	uv run --locked ruff format src tests
