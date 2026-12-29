@@ -14,9 +14,22 @@ Mốc 01.0 kiểm tra khả năng chạy ứng dụng. Các ca A01–A04 cần �
 
 ## 01.1 · Hợp đồng và tiếp nhận sự kiện
 
-[Event Contract v1](../../../contracts/events/v1/README.md) mô tả ba loại sự kiện, các trường bắt buộc và cách thử với năm JSON mẫu. [Domain](../../../src/reliability/ingest/domain.py) kiểm tra quy tắc cho một sự kiện. [Pydantic](../../../src/reliability/ingest/schemas.py) kiểm tra dữ liệu đầu vào và chuyển sang domain với danh tính do bên nhận cung cấp.
+[Event Contract v1](../../../contracts/events/v1/README.md) mô tả ba loại sự kiện, các trường bắt buộc và cách thử với bảy JSON mẫu. [Domain](../../../src/reliability/ingest/domain.py) kiểm tra quy tắc cho một sự kiện. [Pydantic](../../../src/reliability/ingest/schemas.py) kiểm tra dữ liệu đầu vào và chuyển sang domain với danh tính do bên nhận cung cấp.
 
 [Router HTTP](../../../src/reliability/ingest/api.py) gọi [hai hàm Python](../../../src/reliability/ingest/application.py) để ghi sự kiện và đọc bản tổng hợp. Mỗi lần gọi `create_app()` tạo một [kho RAM](../../../src/reliability/ingest/adapters/memory.py) riêng. Khởi động lại server hoặc để `make dev` tự tải lại mã sẽ làm mất dữ liệu.
+
+### Diễn tập qua HTTP
+
+Chạy `make setup` rồi `make demo` ở gốc repo. [Bốn ca tự động](../../../tests/scenarios/test_ingest_demo.py) dùng HTTPX2 gọi Uvicorn qua TCP trên `127.0.0.1`. Mỗi ca tự chọn một cổng trống, dùng kho RAM mới và dừng server khi kết thúc. Có thể chạy cùng lúc với `make dev`. Tất cả dữ liệu đều giả lập, kể cả agent đặt lịch.
+
+| Ca | Điều cần quan sát |
+|---|---|
+| A01 | Cùng một tác vụ agent có hai lần chạy. Lần sau chạy thành công, kết quả đặt lịch vẫn chờ xác nhận. Sự kiện thiếu phiên bản bị từ chối. |
+| A02 | Hai lượt gửi cùng lúc chỉ tạo một bản ghi. Gửi lại lần nữa vẫn giữ giờ nhận ban đầu. |
+| A03 | Cùng ID sự kiện nhưng đổi nội dung trả `409`. Cùng mã run ở RAG và batch vẫn đọc được hai lịch sử riêng. |
+| A04 | Kết thúc đến trước bắt đầu vẫn ghép đúng run. RAG chạy thành công nhưng bị chấm `fail`. Nhãn batch đến sau chỉ cập nhật kết quả nghiệp vụ của batch. |
+
+Khi cả bốn ca đạt, pytest in `4 passed`. Nếu có lỗi, `make demo` trả mã thoát khác 0. Để chạy riêng một ca, dùng `uv run --locked pytest -q -s tests/scenarios -k a04`. Xem [biên bản đã chạy](evidence-a01-a04.md) và [tiêu chí nghiệm thu](../../acceptance.md).
 
 ### Thử API trên máy
 
@@ -122,7 +135,7 @@ success recorded pending
 groundedness fail 0.25
 ```
 
-Chatbot thực thi thành công. Người chấm đánh giá câu trả lời thiếu căn cứ. Kết quả nghiệp vụ vẫn đang chờ. [Kiểm thử tích hợp](../../../tests/integration/test_ingest.py) chạy cả năm JSON mẫu để kiểm tra thêm trường hợp batch dùng cùng mã run.
+Chatbot thực thi thành công. Người chấm đánh giá câu trả lời thiếu căn cứ. Kết quả nghiệp vụ vẫn đang chờ. [Kiểm thử tích hợp](../../../tests/integration/test_ingest.py) chạy năm JSON của RAG và batch để kiểm tra thêm trường hợp dùng cùng mã run.
 
 `ingest_event(repo, event)` ghi giờ nhận theo UTC và trả kết quả của kho. `get_run(repo, run_key)` trả `None` khi chưa có sự kiện. Mỗi lần đọc, [`aggregate_run`](../../../src/reliability/ingest/aggregation.py) tính lại `RunSummary` từ các bản ghi hiện có. `events` giữ nguyên thứ tự ghi, nguồn, nội dung và giờ nhận để tra lại bằng chứng.
 
@@ -168,8 +181,8 @@ Mỗi adapter biết cách lấy bằng chứng của ứng dụng mình. Lõi c
 
 ## Bàn giao và nghiệm thu
 
-- [ ] Có hợp đồng sự kiện phiên bản đầu, từ điển trường, quy tắc từ chối và ví dụ hợp lệ cho ba loại workload.
-- [ ] Tách sự kiện của từng ứng dụng ngay cả khi dùng trùng mã lần chạy. Tách trạng thái thực thi, điểm số và kết quả nghiệp vụ.
+- [x] Có hợp đồng sự kiện phiên bản đầu, từ điển trường, quy tắc từ chối và ví dụ hợp lệ cho ba loại workload.
+- [x] Tách sự kiện của từng ứng dụng ngay cả khi dùng trùng mã lần chạy. Tách trạng thái thực thi, điểm số và kết quả nghiệp vụ.
 - [ ] Gửi lại cùng sự kiện không tăng mẫu số. Nhãn đến sau vẫn liên kết đúng phiên bản, không ghi đè mất lịch sử.
 - [ ] Không có tên ngành, trạng thái đơn, một nhà cung cấp model hoặc một framework agent bắt buộc trong API.
 - [ ] Reliability API có thể đóng gói và kiểm tra độc lập với workload nguồn.

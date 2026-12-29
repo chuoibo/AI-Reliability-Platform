@@ -1,4 +1,4 @@
-.PHONY: setup dev format lint typecheck test check build export-contracts
+.PHONY: setup dev demo format lint typecheck test check build export-contracts
 
 setup:
 	uv sync --locked
@@ -10,6 +10,9 @@ export-contracts:
 dev:
 	uv run --locked uvicorn reliability.api.app:create_app --factory \
 		--reload --reload-dir src --host 127.0.0.1 --port 8000 --no-access-log
+
+demo:
+	uv run --locked pytest -q -s --tb=short tests/scenarios/test_ingest_demo.py
 
 format:
 	uv run --locked ruff format src tests

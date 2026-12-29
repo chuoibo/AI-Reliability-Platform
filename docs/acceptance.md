@@ -2,7 +2,7 @@
 
 [Phạm vi công việc](scope-of-work.md) · [Lộ trình](roadmap.md) · [Sự cố mẫu](runbooks/quality-regression.md)
 
-Tất cả các ca dưới đây **chưa chạy**. Các giá trị là dữ liệu đầu vào hoặc kết quả mong đợi của buổi diễn tập. Khi chạy, ghi riêng kết quả thực tế và đường dẫn bằng chứng. Dùng dữ liệu giả và môi trường không có khả năng tạo giao dịch thật.
+**A01–A04 đã đạt trên máy ở mốc 01.1** với kho RAM và dữ liệu giả. Xem [biên bản và cách chạy lại](phases/01-core/evidence-a01-a04.md). Các ca còn lại chưa chạy. Bảng dưới đây ghi điều kiện mong đợi. Mỗi lần diễn tập cần ghi riêng kết quả thực tế và đường dẫn bằng chứng. Dùng dữ liệu giả và môi trường không có khả năng tạo giao dịch thật.
 
 ## Nhóm A · Lõi tích hợp, hạ tầng và telemetry
 

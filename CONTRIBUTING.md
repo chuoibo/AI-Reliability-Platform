@@ -10,6 +10,7 @@ Chạy ở gốc repo với Git, GNU Make và uv. Dùng Python 3.13, uv có th�
 |---|---|
 | `make setup` | Cài package và nhóm dev từ `uv.lock` vào `.venv`. |
 | `make dev` | Chạy FastAPI tại `127.0.0.1:8000` và tự tải lại khi sửa mã nguồn. |
+| `make demo` | Chạy [A01–A04](docs/phases/01-core/evidence-a01-a04.md) qua HTTP trên cổng tạm của máy và in kết quả từng ca. Tự dừng sau khi thử. Các ca này cũng chạy trong `make check`. |
 | `make format` | Áp dụng định dạng Ruff cho source và test. |
 | `make lint` | Kiểm tra quy tắc Ruff. |
 | `make typecheck` | Chạy mypy strict. |

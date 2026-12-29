@@ -32,6 +32,24 @@ def test_checked_in_schema_matches_the_input_model() -> None:
     assert exported == schemas.EventV1.model_json_schema()
 
 
+def test_agent_retry_is_a_new_run_of_the_same_task(validator: jsonschema_rs.Validator) -> None:
+    first = example("agent-timeout")
+    retry = example("agent-retry-completed")
+    validator.validate(first)
+    validator.validate(retry)
+    attempt = schemas.EventV1.model_validate(first).to_domain(CONTEXT)
+    recovered = schemas.EventV1.model_validate(retry).to_domain(CONTEXT)
+
+    assert attempt.workload_id == recovered.workload_id == "calendar-agent"
+    assert attempt.task_id == recovered.task_id
+    assert attempt.event_key != recovered.event_key
+    assert attempt.run_key != recovered.run_key
+    assert attempt.execution == d.Execution(d.ExecutionStatus.TIMEOUT, 2000)
+    assert recovered.execution == d.Execution(d.ExecutionStatus.SUCCESS, 90)
+    assert recovered.occurred_at > attempt.occurred_at
+    assert attempt.evaluation is None and recovered.evaluation is None
+
+
 def test_examples_preserve_identity_execution_and_independent_assessments(
     validator: jsonschema_rs.Validator,
 ) -> None:

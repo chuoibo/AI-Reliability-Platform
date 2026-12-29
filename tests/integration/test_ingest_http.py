@@ -55,7 +55,7 @@ def test_writes_report_creation_replay_and_both_conflicts(client: TestClient) ->
     assert len(original["events"]) == 1
 
 
-def test_all_five_examples_keep_late_evidence_and_workloads_separate(client: TestClient) -> None:
+def test_rag_and_batch_keep_late_evidence_and_workloads_separate(client: TestClient) -> None:
     missing = client.get(RAG)
     assert missing.status_code == 404
     assert missing.json()["error"]["code"] == "run_not_found"

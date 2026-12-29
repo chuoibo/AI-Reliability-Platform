@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "event_id": "evt-007",
+  "event_type": "run.completed",
+  "workload_id": "calendar-agent",
+  "release_id": "scheduler-v1",
+  "task_id": "appointment-017",
+  "run_id": "run-002",
+  "occurred_at": "2026-12-29T10:15:03Z",
+  "execution": {
+    "status": "success",
+    "duration_ms": 90
+  }
+}

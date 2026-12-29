@@ -22,14 +22,15 @@ PY
 
 `EventV1.model_validate_json` kiểm tra JSON và báo `pydantic.ValidationError` nếu dữ liệu sai. Với dictionary đã đọc, dùng `EventV1.model_validate`. Phương thức `to_domain(context)` gắn danh tính do nơi nhận cung cấp và tạo một `Event` bất biến. Khi khởi tạo trực tiếp đối tượng domain, dữ liệu vi phạm quy tắc nghiệp vụ gây `ValueError`.
 
-## Đọc hai ví dụ
+## Đọc ba ví dụ
 
 | Workload | Các sự kiện theo thứ tự xảy ra | Ý nghĩa |
 |---|---|---|
 | RAG | [Bắt đầu](examples/rag-started.json) → [Kết thúc](examples/rag-completed.json) → [Đánh giá](examples/rag-evaluated.json) | Chạy thành công trong 1.250 ms. Sau đó người chấm đánh giá câu trả lời thiếu căn cứ, điểm 0,25 và nhãn `fail`. |
 | Batch | [Kết thúc](examples/batch-completed.json) → [Đánh giá](examples/batch-evaluated.json) | Một ticket được xử lý trong 8 ms. Ngày hôm sau, hệ thống bên ngoài xác nhận ticket đã được chuyển đúng hạn. |
+| Agent đặt lịch | [Hết thời gian chờ](examples/agent-timeout.json) → [Lần thử lại](examples/agent-retry-completed.json) | Tác vụ `appointment-017` có hai lần chạy. Lần sau thành công kỹ thuật. Việc đặt lịch vẫn cần xác nhận riêng. Các sự kiện đều giả lập. |
 
-Hai ví dụ dùng chung `run-001`. Khóa lần chạy `(project_id, workload_id, run_id)` phân biệt hai workload. Khóa sự kiện `(project_id, source_id, event_id)` phân biệt các nguồn gửi. Xem [ví dụ lưu vào RAM](../../../docs/phases/01-core/README.md#thử-ghi-sự-kiện-vào-ram) để thử gửi cùng một sự kiện hai lần.
+Ba workload dùng chung `run-001`. Khóa lần chạy `(project_id, workload_id, run_id)` phân biệt chúng. Khóa sự kiện `(project_id, source_id, event_id)` phân biệt các nguồn gửi. Khi agent thử lại, `run_id` đổi thành `run-002` và `event_id` cũng đổi. Khi chỉ gửi lại cùng một sự kiện, giữ cả hai ID. Dùng `make demo` để [kiểm tra hai tình huống qua HTTP](../../../docs/phases/01-core/README.md#diễn-tập-qua-http).
 
 ## Các trường chung bắt buộc
 

@@ -6,7 +6,7 @@
 
 AI Reliability Platform giúp các đội phát triển giám sát hệ thống AI từ hạ tầng đến kết quả thực tế. Nền tảng liên kết dữ liệu vận hành, chất lượng model, hành vi agent, chi phí và lịch sử phát hành để phát hiện suy giảm, điều tra nguyên nhân và đề xuất xử lý.
 
-> **Phase 01.1 · API trên máy.** Có thể [gửi sự kiện và đọc kết quả từng lần chạy qua HTTP](docs/phases/01-core/README.md#thử-api-trên-máy) với dữ liệu giả của RAG và batch. API dùng danh tính cố định, chưa xác thực hay giới hạn tần suất. Chỉ chạy trên máy cá nhân. Dữ liệu trong RAM mất khi server khởi động lại.
+> **Phase 01.1 · API trên máy.** [Bốn ca A01–A04](docs/phases/01-core/evidence-a01-a04.md) đã đạt với dữ liệu giả của RAG, batch và agent. API dùng danh tính cố định, chưa xác thực hay giới hạn tần suất. Chỉ chạy trên máy cá nhân. Dữ liệu trong RAM mất khi server khởi động lại.
 
 ## Chạy thử trên máy
 
@@ -14,11 +14,18 @@ Cần Git, GNU Make và [uv](https://docs.astral.sh/uv/getting-started/installat
 
 ```bash
 make setup
-make check
+make demo
+```
+
+`make demo` tự khởi động và dừng server cho từng ca. Bạn sẽ thấy hai lần chạy của cùng tác vụ agent, hai lượt gửi đồng thời, một xung đột và một nhãn đến muộn. Xem [cách đọc kết quả](docs/phases/01-core/README.md#diễn-tập-qua-http).
+
+Để [thử API thủ công](docs/phases/01-core/README.md#thử-api-trên-máy), chạy riêng lệnh sau.
+
+```bash
 make dev
 ```
 
-Mở [Swagger UI](http://127.0.0.1:8000/docs). Gửi mẫu có sẵn ở `POST /v1/events` rồi dùng `GET /v1/workloads/{workload_id}/runs/{run_id}` với `rag-chatbot` và `run-001`. Nhấn Ctrl+C để dừng server. Xem [OpenAPI JSON](http://127.0.0.1:8000/openapi.json) hoặc [chạy thử năm JSON mẫu bằng Python](contracts/events/v1/README.md).
+Mở [Swagger UI](http://127.0.0.1:8000/docs). Gửi mẫu có sẵn ở `POST /v1/events` rồi dùng `GET /v1/workloads/{workload_id}/runs/{run_id}` với `rag-chatbot` và `run-001`. Nhấn Ctrl+C để dừng server. Xem [OpenAPI JSON](http://127.0.0.1:8000/openapi.json) hoặc [chạy thử bảy JSON mẫu bằng Python](contracts/events/v1/README.md).
 
 Dùng `make build` để tạo wheel trong `dist/` và kiểm tra ứng dụng trong môi trường chỉ có các thư viện runtime. [GitHub Actions](.github/workflows/ci.yml) chạy `make setup`, `make check` và `make build` cho mỗi pull request và khi push vào `main`. Xem [hướng dẫn đóng góp](CONTRIBUTING.md) để thêm feature và chạy từng lệnh kiểm tra.
 
@@ -36,7 +43,7 @@ Dùng `make build` để tạo wheel trong `dist/` và kiểm tra ứng dụng t
 
 1. **Hiểu bài toán** · Đọc [Scope of Work](docs/scope-of-work.md) để xem ai sử dụng, dữ liệu nào cần thu và tiêu chí để gọi là MVP.
 2. **Hiểu hệ thống** · Xem [kiến trúc](docs/architecture.md) và [luồng deploy AWS](docs/delivery.md). Tìm đường đi từ một thay đổi model tới quyết định giữ hay quay lại.
-3. **Phát triển tính năng đầu tiên** · Đọc [đặc tả 01.1](docs/phases/01-core/specification.md) và [bộ ca nghiệm thu](docs/acceptance.md). Bắt đầu bằng Reliability API nhận sự kiện và đọc lại kết quả của hai loại workload.
+3. **Phát triển tính năng đầu tiên** · Đọc [đặc tả 01.1](docs/phases/01-core/specification.md) và [bộ ca nghiệm thu](docs/acceptance.md). Xem cách Reliability API nhận sự kiện và đọc lại kết quả của ba loại workload.
 
 ## Phạm vi của từng phase
 
