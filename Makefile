@@ -1,7 +1,11 @@
-.PHONY: setup dev format lint typecheck test check build
+.PHONY: setup dev format lint typecheck test check build export-contracts
 
 setup:
 	uv sync --locked
+
+export-contracts:
+	@schema=$$(uv run --locked python -m reliability.ingest.schemas) && \
+		printf '%s\n' "$$schema" > contracts/events/v1/event.schema.json
 
 dev:
 	uv run --locked uvicorn reliability.api.app:create_app --factory \

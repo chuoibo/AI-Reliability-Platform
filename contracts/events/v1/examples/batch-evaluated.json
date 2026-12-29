@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "event_id": "evt-005",
+  "event_type": "evaluation.recorded",
+  "workload_id": "ticket-batch",
+  "release_id": "classifier-v3",
+  "task_id": "ticket-042",
+  "run_id": "run-001",
+  "occurred_at": "2026-12-30T08:10:00+07:00",
+  "evaluation": {
+    "kind": "business_outcome",
+    "metric_name": "urgent_ticket_routed_on_time",
+    "evaluator_version": "1.0",
+    "source": "external",
+    "evaluated_at": "2026-12-30T08:00:00+07:00",
+    "status": "known",
+    "label": "pass"
+  }
+}

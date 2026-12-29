@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "event_id": "evt-003",
+  "event_type": "evaluation.recorded",
+  "workload_id": "rag-chatbot",
+  "release_id": "v1.2.0",
+  "task_id": "task-001",
+  "run_id": "run-001",
+  "occurred_at": "2026-12-29T10:01:00Z",
+  "evaluation": {
+    "kind": "ai_quality",
+    "metric_name": "groundedness",
+    "evaluator_version": "1.0",
+    "source": "human",
+    "evaluated_at": "2026-12-29T10:00:59Z",
+    "status": "known",
+    "score": 0.25,
+    "unit": "ratio",
+    "label": "fail"
+  }
+}

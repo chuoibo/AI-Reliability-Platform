@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "event_id": "evt-002",
+  "event_type": "run.completed",
+  "workload_id": "rag-chatbot",
+  "release_id": "v1.2.0",
+  "task_id": "task-001",
+  "run_id": "run-001",
+  "occurred_at": "2026-12-29T10:00:00Z",
+  "execution": {
+    "status": "success",
+    "duration_ms": 1250
+  }
+}

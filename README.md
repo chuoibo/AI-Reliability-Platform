@@ -6,7 +6,7 @@
 
 AI Reliability Platform giúp các đội phát triển giám sát hệ thống AI từ hạ tầng đến kết quả thực tế. Nền tảng liên kết dữ liệu vận hành, chất lượng model, hành vi agent, chi phí và lịch sử phát hành để phát hiện suy giảm, điều tra nguyên nhân và đề xuất xử lý.
 
-> **Phase 01.0 · Nền móng Python.** FastAPI chạy được trên máy phát triển. Mốc 01.1 sẽ thêm API nhận sự kiện và tra cứu lần chạy. Dashboard, tích hợp model và triển khai AWS vẫn nằm trong kế hoạch.
+> **Phase 01.1 · Đang phát triển.** Đã có [Event Contract v1](contracts/events/v1/README.md) để kiểm tra từng JSON của RAG và batch trên máy. Kho lưu trong bộ nhớ, API nhận sự kiện và tra cứu lần chạy sẽ được bổ sung ở các bước tiếp theo.
 
 ## Chạy thử trên máy
 
@@ -18,7 +18,7 @@ make check
 make dev
 ```
 
-Mở [Swagger UI](http://127.0.0.1:8000/docs) hoặc [OpenAPI JSON](http://127.0.0.1:8000/openapi.json). Danh sách endpoint nghiệp vụ còn trống ở 01.0. Nhấn Ctrl+C để dừng server. Bước này chạy độc lập với database, Docker, GPU và tài khoản cloud.
+Mở [Swagger UI](http://127.0.0.1:8000/docs) hoặc [OpenAPI JSON](http://127.0.0.1:8000/openapi.json). Danh sách endpoint nghiệp vụ hiện còn trống. Nhấn Ctrl+C để dừng server. Có thể [chạy thử năm JSON mẫu](contracts/events/v1/README.md) trực tiếp bằng Python, độc lập với server, database và tài khoản cloud.
 
 Dùng `make build` để tạo wheel trong `dist/` và kiểm tra ứng dụng trong môi trường chỉ có các thư viện runtime. [GitHub Actions](.github/workflows/ci.yml) chạy `make setup`, `make check` và `make build` cho mỗi pull request và khi push vào `main`. Xem [hướng dẫn đóng góp](CONTRIBUTING.md) để thêm feature và chạy từng lệnh kiểm tra.
 

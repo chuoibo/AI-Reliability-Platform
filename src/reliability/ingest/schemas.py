@@ -1,0 +1,157 @@
+"""Public JSON input contract for event schema version 1."""
+
+import json
+import re
+from typing import Annotated, Literal
+
+from pydantic import (
+    AfterValidator,
+    AwareDatetime,
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    RootModel,
+)
+
+from .domain import (
+    Evaluation,
+    EvaluationKind,
+    EvaluationSource,
+    EvaluationStatus,
+    Event,
+    EventType,
+    Execution,
+    ExecutionStatus,
+    SourceContext,
+    normalize_utc,
+)
+
+# Reject finer precision instead of silently collapsing distinct instants in datetime.
+_TIMESTAMP = (
+    r"^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}:[0-9]{2}"
+    r"(\.[0-9]{1,6})?([Zz]|[+-][0-9]{2}:[0-9]{2})$"
+)
+
+
+def _timestamp_text(value: object) -> str:
+    # AwareDatetime also accepts Unix timestamps, including numeric strings.
+    if not isinstance(value, str) or not re.fullmatch(_TIMESTAMP, value):
+        raise ValueError("Expected an RFC 3339 timestamp with at most six fractional digits")
+    return value
+
+
+NonBlank = Annotated[str, Field(pattern=r"\S")]
+Timestamp = Annotated[
+    AwareDatetime,
+    BeforeValidator(_timestamp_text),
+    AfterValidator(normalize_utc),
+    Field(json_schema_extra={"pattern": _TIMESTAMP}),
+]
+
+
+class _Input(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class ExecutionV1(_Input):
+    status: ExecutionStatus
+    duration_ms: Annotated[int, Field(strict=True, ge=0)]
+
+
+class _Assessment(_Input):
+    kind: EvaluationKind
+    metric_name: NonBlank
+    evaluator_version: NonBlank
+    source: EvaluationSource
+    evaluated_at: Timestamp
+
+
+class _Known(_Assessment):
+    status: Literal[EvaluationStatus.KNOWN]
+    reason: NonBlank | None = None
+
+
+class ScoredEvaluation(_Known):
+    score: Annotated[float, Field(strict=True, allow_inf_nan=False)]
+    unit: NonBlank
+    label: NonBlank | None = None
+
+
+class LabelledEvaluation(_Known):
+    label: NonBlank
+
+
+class UnknownEvaluation(_Assessment):
+    status: Literal[EvaluationStatus.UNKNOWN]
+    reason: NonBlank
+
+
+class InapplicableEvaluation(_Assessment):
+    status: Literal[EvaluationStatus.NOT_APPLICABLE]
+    reason: NonBlank | None = None
+
+
+class _Envelope(_Input):
+    schema_version: Annotated[int, Field(strict=True, ge=1, le=1)]
+    event_id: NonBlank
+    workload_id: NonBlank
+    release_id: NonBlank
+    task_id: NonBlank
+    run_id: NonBlank
+    occurred_at: Timestamp
+
+
+class RunStarted(_Envelope):
+    event_type: Literal[EventType.RUN_STARTED]
+
+
+class RunCompleted(_Envelope):
+    event_type: Literal[EventType.RUN_COMPLETED]
+    execution: ExecutionV1
+
+
+class EvaluationRecorded(_Envelope):
+    event_type: Literal[EventType.EVALUATION_RECORDED]
+    # Separate shapes keep score/unit and reason requirements in the exported schema.
+    evaluation: ScoredEvaluation | LabelledEvaluation | UnknownEvaluation | InapplicableEvaluation
+
+
+EventBody = Annotated[
+    RunStarted | RunCompleted | EvaluationRecorded,
+    Field(discriminator="event_type"),
+]
+
+
+class EventV1(RootModel[EventBody]):
+    """One event supplied by a workload, without receiver-owned metadata."""
+
+    model_config = ConfigDict(
+        frozen=True, json_schema_extra={"$schema": "https://json-schema.org/draft/2020-12/schema"}
+    )
+
+    def to_domain(self, context: SourceContext) -> Event:
+        body = self.root
+        execution = None
+        evaluation = None
+        if isinstance(body, RunCompleted):
+            execution = Execution(body.execution.status, body.execution.duration_ms)
+        elif isinstance(body, EvaluationRecorded):
+            evaluation = Evaluation(**body.evaluation.model_dump())
+        return Event(
+            context=context,
+            schema_version=body.schema_version,
+            event_id=body.event_id,
+            event_type=body.event_type,
+            workload_id=body.workload_id,
+            release_id=body.release_id,
+            task_id=body.task_id,
+            run_id=body.run_id,
+            occurred_at=body.occurred_at,
+            execution=execution,
+            evaluation=evaluation,
+        )
+
+
+if __name__ == "__main__":
+    print(json.dumps(EventV1.model_json_schema(), indent=2, sort_keys=True))

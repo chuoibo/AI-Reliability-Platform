@@ -24,6 +24,8 @@ Một kỹ sư AI cần trả lời câu hỏi “Lần chạy nào thuộc bả
 
 ## 3. Hợp đồng thông tin
 
+Xem [từ điển trường và JSON mẫu v1](../../../contracts/events/v1/README.md) cho phần đã triển khai. Bảng dưới đây còn mô tả thông tin do bên nhận bổ sung và các trường dự kiến cho những phase sau.
+
 | Trường hoặc nhóm | Khi bắt buộc | Ý nghĩa và quy tắc kiểm tra |
 |---|---|---|
 | Phiên bản hợp đồng, event ID, loại sự kiện | Mọi sự kiện | Bắt đầu với phiên bản 1. Nhận ba loại là bắt đầu, kết thúc và đánh giá |

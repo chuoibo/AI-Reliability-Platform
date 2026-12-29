@@ -14,10 +14,13 @@ Chạy ở gốc repo với Git, GNU Make và uv. Dùng Python 3.13, uv có th�
 | `make lint` | Kiểm tra quy tắc Ruff. |
 | `make typecheck` | Chạy mypy strict. |
 | `make test` | Chạy toàn bộ pytest. Dùng `uv run --locked pytest -k tên_test` để chọn một nhóm khi phát triển. |
+| `make export-contracts` | Sinh lại [JSON Schema v1](contracts/events/v1/event.schema.json) sau khi thay đổi model đầu vào. Review và commit schema cùng code. |
 | `make check` | Kiểm tra định dạng, lint, kiểu dữ liệu và test, không sửa source. |
 | `make build` | Tạo wheel tại `dist/` và kiểm tra import từ bản đã đóng gói. |
 
 Khi thêm thư viện, dùng `uv add` cho runtime hoặc `uv add --dev` cho công cụ phát triển. Nếu sửa trực tiếp khai báo dependency, chạy `uv lock`. Review cả `pyproject.toml` và `uv.lock`. Khi `make setup` báo lockfile cũ, kiểm tra lại thay đổi dependency trước khi cập nhật.
+
+Khi sửa [Event Contract v1](contracts/events/v1/README.md), chạy `uv run --locked pytest tests/unit/ingest tests/contract`. Test kiểm tra cả ví dụ hợp lệ, dữ liệu sai và sự đồng bộ của schema đã commit. CI chỉ kiểm tra, không tự ghi lại schema.
 
 ## Thêm tính năng theo từng bước
 

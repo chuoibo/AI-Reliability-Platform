@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "event_id": "evt-004",
+  "event_type": "run.completed",
+  "workload_id": "ticket-batch",
+  "release_id": "classifier-v3",
+  "task_id": "ticket-042",
+  "run_id": "run-001",
+  "occurred_at": "2026-12-29T17:05:00+07:00",
+  "execution": {
+    "status": "success",
+    "duration_ms": 8
+  }
+}

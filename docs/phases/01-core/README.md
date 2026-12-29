@@ -12,6 +12,12 @@
 
 Mốc 01.0 kiểm tra khả năng chạy ứng dụng. Các ca A01–A04 cần đường ghi, đọc và dữ liệu mẫu từ những mốc tiếp theo.
 
+## 01.1 · Hợp đồng và tiếp nhận sự kiện
+
+[Event Contract v1](../../../contracts/events/v1/README.md) mô tả ba loại sự kiện, các trường bắt buộc và cách thử với năm JSON mẫu. [Domain](../../../src/reliability/ingest/domain.py) kiểm tra quy tắc cho một sự kiện. [Pydantic](../../../src/reliability/ingest/schemas.py) kiểm tra dữ liệu đầu vào và chuyển sang domain với danh tính do bên nhận cung cấp.
+
+Các bước tiếp theo sẽ dùng `EventKey` để loại trùng trong bộ nhớ, `RunKey` để ghép sự kiện rồi kết nối hai use case vào FastAPI. Bước kiểm tra hợp đồng hiện tại chưa lưu dữ liệu hay suy ra trạng thái của cả lần chạy.
+
 ## Mẫu thiết kế · Ports and Adapters
 
 ```mermaid

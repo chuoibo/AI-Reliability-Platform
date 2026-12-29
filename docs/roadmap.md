@@ -2,7 +2,7 @@
 
 [Trang đầu](../README.md) · [Kiến trúc](architecture.md) · [AWS và CI/CD](delivery.md)
 
-**Trạng thái hiện tại** · [Phase 01.0](phases/01-core/README.md) đã có package Python, FastAPI và [kiểm tra local và CI](delivery.md). [Mốc 01.1](phases/01-core/specification.md) tiếp theo sẽ nhận và đọc sự kiện trong bộ nhớ. Việc chạy được ứng dụng ở 01.0 chưa xác nhận các tiêu chí nghiệp vụ của Phase 00 hay các ca nghiệm thu R01–R08.
+**Trạng thái hiện tại** · Sau nền móng FastAPI và [CI](delivery.md) ở 01.0, [mốc 01.1](phases/01-core/specification.md) đã có [hợp đồng v1](../contracts/events/v1/README.md) và kiểm thử từng sự kiện. Tiếp theo là lưu trong bộ nhớ, ghép sự kiện theo lần chạy và thêm API ghi, đọc. Các ca nghiệm thu đầu cuối A01–A04 vẫn chưa hoàn thành.
 
 [Đặc tả phạm vi và mức tải thử](scope-of-work.md) · [Ma trận yêu cầu và ca kiểm tra](acceptance.md)
 
