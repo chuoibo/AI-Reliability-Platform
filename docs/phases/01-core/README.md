@@ -16,7 +16,48 @@ Mốc 01.0 kiểm tra khả năng chạy ứng dụng. Các ca A01–A04 cần �
 
 [Event Contract v1](../../../contracts/events/v1/README.md) mô tả ba loại sự kiện, các trường bắt buộc và cách thử với năm JSON mẫu. [Domain](../../../src/reliability/ingest/domain.py) kiểm tra quy tắc cho một sự kiện. [Pydantic](../../../src/reliability/ingest/schemas.py) kiểm tra dữ liệu đầu vào và chuyển sang domain với danh tính do bên nhận cung cấp.
 
-Các bước tiếp theo sẽ dùng `EventKey` để loại trùng trong bộ nhớ, `RunKey` để ghép sự kiện rồi kết nối hai use case vào FastAPI. Bước kiểm tra hợp đồng hiện tại chưa lưu dữ liệu hay suy ra trạng thái của cả lần chạy.
+[Kho RAM](../../../src/reliability/ingest/adapters/memory.py) triển khai [`EventRepository`](../../../src/reliability/ingest/ports.py). `get_by_key(EventKey)` trả về bản ghi đầu tiên được chấp nhận hoặc `None`. `list_by_run(RunKey)` trả về một tuple theo thứ tự ghi thành công, kể cả khi sự kiện kết thúc đến trước sự kiện bắt đầu. Nếu chưa có dữ liệu, kết quả là `()`. Bước tổng hợp trạng thái lần chạy và các endpoint HTTP sẽ được bổ sung sau.
+
+### Thử ghi sự kiện vào RAM
+
+Chạy ở gốc repo sau `make setup`. Ví dụ gửi cùng sự kiện hai lần rồi thử thay đổi nội dung nhưng giữ nguyên khóa.
+
+```bash
+uv run --locked python - <<'PY'
+import asyncio
+from dataclasses import replace
+from datetime import UTC, datetime
+from pathlib import Path
+
+from reliability.ingest.adapters.memory import InMemoryEventRepository
+from reliability.ingest.domain import SourceContext
+from reliability.ingest.schemas import EventV1
+
+
+async def main():
+    repo = InMemoryEventRepository(max_events=1)
+    path = Path("contracts/events/v1/examples/rag-completed.json")
+    event = EventV1.model_validate_json(path.read_bytes()).to_domain(SourceContext("support", "lab"))
+    for item in (event, event, replace(event, release_id="v2")):
+        print(await repo.save(item, received_at=datetime.now(UTC)))
+    print(len(await repo.list_by_run(event.run_key)))
+
+
+asyncio.run(main())
+PY
+```
+
+Kết quả lần lượt là `created`, `duplicate`, `event_conflict` và `1`. Mỗi lần gọi `save` cần giờ nhận có múi giờ. Kho lưu `received_at` theo UTC và giữ nguyên giờ nhận đầu tiên khi gửi lại.
+
+| Kết quả ghi | Điều kiện |
+|---|---|
+| `duplicate` | Cùng `EventKey` và cùng nội dung đã chuẩn hóa. Bỏ qua giờ nhận khi so sánh. |
+| `event_conflict` | Cùng `EventKey` nhưng nội dung khác. Giữ nguyên bản gốc. |
+| `run_conflict` | Khóa sự kiện mới nhưng `task_id` hoặc `release_id` khác sự kiện đầu tiên của cùng `RunKey`, kể cả khi nguồn gửi khác. |
+| `capacity_exceeded` | Sự kiện mới hợp lệ nhưng kho đã đủ `max_events`. Mọi bản ghi cũ vẫn còn. |
+| `created` | Qua các bước kiểm tra trên. Kho ghi thêm đúng một sự kiện. |
+
+`max_events` giới hạn tổng số sự kiện trong một kho. Mặc định `None` nghĩa là không đặt giới hạn, khi đặt cần dùng số nguyên dương. Các coroutine dùng chung một kho trên cùng vòng lặp `asyncio` có thể ghi đồng thời. Mỗi kho có dữ liệu riêng, các worker không chia sẻ RAM và dữ liệu mất khi khởi động lại tiến trình.
 
 ## Mẫu thiết kế · Ports and Adapters
 

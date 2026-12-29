@@ -29,7 +29,7 @@ PY
 | RAG | [Bắt đầu](examples/rag-started.json) → [Kết thúc](examples/rag-completed.json) → [Đánh giá](examples/rag-evaluated.json) | Chạy thành công trong 1.250 ms. Sau đó người chấm đánh giá câu trả lời thiếu căn cứ, điểm 0,25 và nhãn `fail`. |
 | Batch | [Kết thúc](examples/batch-completed.json) → [Đánh giá](examples/batch-evaluated.json) | Một ticket được xử lý trong 8 ms. Ngày hôm sau, hệ thống bên ngoài xác nhận ticket đã được chuyển đúng hạn. |
 
-Hai ví dụ dùng chung `run-001`. Khóa lần chạy `(project_id, workload_id, run_id)` phân biệt hai workload. Khóa sự kiện `(project_id, source_id, event_id)` phân biệt các nguồn gửi. Các khóa này phục vụ bước lưu trữ sau này.
+Hai ví dụ dùng chung `run-001`. Khóa lần chạy `(project_id, workload_id, run_id)` phân biệt hai workload. Khóa sự kiện `(project_id, source_id, event_id)` phân biệt các nguồn gửi. Xem [ví dụ lưu vào RAM](../../../docs/phases/01-core/README.md#thử-ghi-sự-kiện-vào-ram) để thử gửi cùng một sự kiện hai lần.
 
 ## Các trường chung bắt buộc
 
