@@ -93,6 +93,7 @@ Mỗi tính năng sở hữu use case, quy tắc nghiệp vụ và adapter của
 - [ADR-0001 · Modular monolith và Ports and Adapters](adr/0001-modular-monolith.md)
 - [ADR-0002 · Môi trường Python và kiểm tra](adr/0002-python-tooling.md)
 - [ADR-0003 · Nền tảng và agent điều tra](adr/0003-investigation-runtime.md)
+- [ADR-0004 · Quản lý kết nối PostgreSQL](adr/0004-postgresql-connections.md)
 
 Ở mốc 01.1, [`EventRepository`](../src/reliability/ingest/ports.py) định nghĩa ba thao tác bất đồng bộ để ghi, tra theo khóa sự kiện và liệt kê theo lần chạy. [Adapter RAM](../src/reliability/ingest/adapters/memory.py) lưu mỗi bản ghi theo `EventKey` và giữ danh sách các khóa đó theo `RunKey`. Một `asyncio.Lock` cho mỗi kho bảo vệ cả bước kiểm tra lẫn cập nhật hai chỉ mục trong cùng vòng lặp sự kiện. Khi thêm PostgreSQL ở 01.2, dùng lại [bộ kiểm thử hợp đồng lưu trữ](../tests/contract/test_event_repository.py).
 
@@ -101,6 +102,7 @@ Mỗi tính năng sở hữu use case, quy tắc nghiệp vụ và adapter của
 | `src/reliability/api/` | 01.0 | Application factory, cấu hình HTTP dùng chung và kết nối các module |
 | `tests/integration/` · `.github/workflows/` | 01.0 | Kiểm thử ứng dụng, kiểm tra Python và wheel trên CI |
 | `src/reliability/ingest/` | 01.1 | Nhận sự kiện, loại trùng, tra cứu lần chạy qua cùng API |
+| `src/reliability/database/` | 01.2 | Tạo engine và quản lý vòng đời pool kết nối PostgreSQL |
 | `examples/` | 01 | Dữ liệu tham chiếu cho RAG, batch và agent. Độc lập với phần lõi |
 | `adapters/` | 01–04 | Ánh xạ nguồn dữ liệu và cách lấy nhãn theo nghiệp vụ |
 | `contracts/` | 01 | Hợp đồng API, sau đó bổ sung sự kiện nghiệp vụ và phiên bản |

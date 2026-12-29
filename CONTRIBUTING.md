@@ -14,14 +14,49 @@ Chạy ở gốc repo với Git, GNU Make và uv. Dùng Python 3.13, uv có th�
 | `make format` | Áp dụng định dạng Ruff cho source và test. |
 | `make lint` | Kiểm tra quy tắc Ruff. |
 | `make typecheck` | Chạy mypy strict. |
-| `make test` | Chạy toàn bộ pytest. Dùng `uv run --locked pytest -k tên_test` để chọn một nhóm khi phát triển. |
+| `make test` | Chạy các ca pytest không cần Docker. Dùng `uv run --locked pytest -k tên_test` để chọn một nhóm khi phát triển. |
+| `make test-postgres` | Chạy riêng các ca đánh dấu `postgres` trên PostgreSQL 16 tạm. Cần Docker đang chạy. |
 | `make export-contracts` | Sinh lại [JSON Schema v1](contracts/events/v1/event.schema.json) sau khi thay đổi model đầu vào. Review và commit schema cùng code. |
-| `make check` | Kiểm tra định dạng, lint, kiểu dữ liệu và test, không sửa source. |
+| `make check` | Kiểm tra định dạng, lint, kiểu dữ liệu và `make test`. Không cần Docker. |
 | `make build` | Tạo wheel tại `dist/` và kiểm tra import từ bản đã đóng gói. |
 
 Khi thêm thư viện, dùng `uv add` cho runtime hoặc `uv add --dev` cho công cụ phát triển. Nếu sửa trực tiếp khai báo dependency, chạy `uv lock`. Review cả `pyproject.toml` và `uv.lock`. Khi `make setup` báo lockfile cũ, kiểm tra lại thay đổi dependency trước khi cập nhật.
 
 Khi sửa [Event Contract v1](contracts/events/v1/README.md), chạy `uv run --locked pytest tests/unit/ingest tests/contract`. Test kiểm tra cả ví dụ hợp lệ, dữ liệu sai và sự đồng bộ của schema đã commit. CI chỉ kiểm tra, không tự ghi lại schema.
+
+## Kết nối PostgreSQL
+
+Sau `make setup`, chạy `make test-postgres` để thử kết nối thật. Lệnh dùng Docker CLI chạy `postgres:16-alpine` trên cổng trống của `127.0.0.1`, tạo mật khẩu tạm, đợi PostgreSQL sẵn sàng rồi chạy test. Khi kết thúc, pytest xóa container và volume của lần thử. Không cần tạo `.env` hay cài PostgreSQL trên máy. Lần đầu Docker có thể cần tải image.
+
+Để dùng [engine](src/reliability/database/engine.py) với PostgreSQL riêng trên máy, đặt các biến sau trong môi trường hoặc tệp `.env` ở gốc repo theo [mẫu](.env.example). Biến môi trường được ưu tiên. Giữ `.env` ngoài Git, mã hóa các ký tự đặc biệt trong mật khẩu theo cú pháp URL và đặt mật khẩu ở phần thông tin đăng nhập.
+
+| Biến | Mặc định | Ý nghĩa |
+|---|---|---|
+| `RELIABILITY_DATABASE_URL` | Bắt buộc khi tạo `DatabaseSettings` | URL `postgresql+asyncpg://user:password@host:port/database` |
+| `RELIABILITY_DB_POOL_SIZE` | 5 | Số kết nối tối đa giữ lại để tái sử dụng |
+| `RELIABILITY_DB_MAX_OVERFLOW` | 5 | Số kết nối bổ sung khi pool bận. Đặt 0 để tắt |
+| `RELIABILITY_DB_POOL_TIMEOUT` | 10 giây | Thời gian chờ khi đã dùng hết số kết nối cho phép |
+| `RELIABILITY_DB_CONNECT_TIMEOUT` | 5 giây | Thời gian chờ mở một kết nối mới |
+
+Ví dụ kiểm tra một database đã cấu hình bằng truy vấn chỉ đọc.
+
+```bash
+uv run --locked python - <<'PY'
+import asyncio
+from sqlalchemy import text
+from reliability.config import DatabaseSettings
+from reliability.database.engine import database_engine
+
+async def main():
+    async with database_engine(DatabaseSettings()) as engine:
+        async with engine.connect() as connection:
+            print(await connection.scalar(text("SELECT 1")))
+
+asyncio.run(main())
+PY
+```
+
+Kết quả mong đợi là `1`. `make dev` và `make demo` vẫn dùng RAM ngay cả khi có `.env`. Xem [ADR-0004](docs/adr/0004-postgresql-connections.md) về giới hạn pool và vòng đời kết nối.
 
 ## Thêm tính năng theo từng bước
 
@@ -37,7 +72,7 @@ Ví dụ cho [01.1 · nhận sự kiện](docs/phases/01-core/specification.md),
 
 ## Trước khi mở pull request
 
-- Chạy `make check` và `make build` cho thay đổi Python. Nêu rõ ca đã chạy, kết quả và phần chưa kiểm chứng. Với tài liệu, kiểm tra liên kết tương đối, hình và sơ đồ bị ảnh hưởng.
+- Chạy `make check` và `make build` cho thay đổi Python. Chạy thêm `make test-postgres` khi sửa phần liên quan đến database. Nêu rõ ca đã chạy, kết quả và phần chưa kiểm chứng. Với tài liệu, kiểm tra liên kết tương đối, hình và sơ đồ bị ảnh hưởng.
 - Dùng tiếng Anh cho identifier, docstring, thông báo lỗi trong code và commit. Viết tài liệu thiết kế và giải thích nghiệp vụ bằng tiếng Việt.
 - Dùng Conventional Commits, ví dụ `feat(ingest): accept versioned events`. Mô tả PR nêu hành vi, cách kiểm tra và giới hạn của thay đổi.
 - Với quyết định kiến trúc quan trọng, thêm ADR đánh số tiếp theo trong `docs/adr/`, ghi bối cảnh, quyết định và hệ quả. Liên kết từ tài liệu kiến trúc.

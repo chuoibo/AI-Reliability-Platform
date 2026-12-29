@@ -1,4 +1,4 @@
-.PHONY: setup dev demo format lint typecheck test check build export-contracts
+.PHONY: setup dev demo format lint typecheck test test-postgres check build export-contracts
 
 setup:
 	uv sync --locked
@@ -26,6 +26,9 @@ typecheck:
 test:
 	uv run --locked pytest
 
+test-postgres:
+	uv run --locked pytest -m postgres
+
 check: lint typecheck test
 	uv run --locked ruff format --check src tests
 
@@ -40,6 +43,6 @@ build:
 	UV_PROJECT_ENVIRONMENT="$$tmp/venv" uv sync --locked --no-dev --no-install-project; \
 	uv pip install --python "$$python" --no-deps "$$tmp"/*.whl; \
 	uv pip check --python "$$python"; \
-	"$$python" -I -c 'from reliability.api.app import create_app; create_app()'; \
+	"$$python" -I -c 'from reliability.api.app import create_app; import reliability.database.engine; create_app()'; \
 	mkdir -p dist; \
 	mv "$$tmp"/*.whl dist/

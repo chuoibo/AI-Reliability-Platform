@@ -149,6 +149,12 @@ Thời điểm bắt đầu và kết thúc lấy từ `occurred_at`. Khi nhiề
 
 Với cùng tiêu chí và phiên bản, một nguồn có thể cung cấp điểm và nguồn khác bổ sung nhãn. Nếu có trạng thái, nhãn, điểm hoặc đơn vị mâu thuẫn, chỉ tiêu chí đó chuyển thành `unknown` kèm lý do. Lịch sử vẫn giữ đủ các bản ghi.
 
+## 01.2 · Kết nối PostgreSQL
+
+Chạy `make test-postgres` với Docker để kiểm tra kết nối thật, tái sử dụng kết nối, thay kết nối đã ngắt, giới hạn pool và đóng kết nối cả khi có lỗi. [Hướng dẫn phát triển](../../../CONTRIBUTING.md#kết-nối-postgresql) mô tả cách cấu hình thủ công. Xem [ADR-0004](../../adr/0004-postgresql-connections.md) về vòng đời của engine.
+
+Đây là bước đầu của 01.2. API vẫn ghi vào RAM. Cần thêm migration, adapter và kiểm thử khởi động lại trước khi công nhận khả năng lưu bền vững.
+
 ## Mẫu thiết kế · Ports and Adapters
 
 ```mermaid
