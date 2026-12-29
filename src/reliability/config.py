@@ -23,6 +23,14 @@ class DatabaseSettings(BaseSettings):
     db_max_overflow: int = Field(default=5, ge=0)
     db_pool_timeout: float = Field(default=10, gt=0, allow_inf_nan=False)
     db_connect_timeout: float = Field(default=5, gt=0, allow_inf_nan=False)
+    db_statement_timeout: float = Field(default=5, ge=0.001, le=2147483.647, allow_inf_nan=False)
+    db_lock_timeout: float = Field(default=1, ge=0.001, le=2147483.647, allow_inf_nan=False)
+
+    @model_validator(mode="after")
+    def check_ingest_timeouts(self) -> "DatabaseSettings":
+        if int(self.db_lock_timeout * 1000) >= int(self.db_statement_timeout * 1000):
+            raise ValueError("db_lock_timeout must be shorter than db_statement_timeout in ms")
+        return self
 
     @model_validator(mode="before")
     @classmethod

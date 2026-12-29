@@ -15,7 +15,9 @@ Chạy ở gốc repo với Git, GNU Make và uv. Dùng Python 3.13, uv có th�
 | `make lint` | Kiểm tra quy tắc Ruff. |
 | `make typecheck` | Chạy mypy strict. |
 | `make test` | Chạy các ca pytest không cần Docker. Dùng `uv run --locked pytest -k tên_test` để chọn một nhóm khi phát triển. |
-| `make test-postgres` | Kiểm tra pool, migration và ràng buộc dữ liệu trên PostgreSQL 16 tạm. Cần Docker đang chạy. |
+| `make test-postgres` | Kiểm tra pool, migration, schema, hợp đồng repository, ghi đồng thời và số câu SQL trên PostgreSQL 16 tạm. Cần Docker đang chạy. |
+| `make explain-postgres` | Xem kế hoạch thực thi ba truy vấn trên 100.000 sự kiện giả. Cần Docker. |
+| `make benchmark-postgres` | Đo tải repository trên database tạm và kiểm tra dữ liệu sau từng lượt. Dành vài phút trên máy ít tải, cần Docker. |
 | `make db-history` | Xem lịch sử các revision trong repo, dùng được khi chưa cấu hình database. |
 | `make db-current` | Xem revision hiện tại của database đã cấu hình. |
 | `make db-upgrade` | Áp dụng các migration còn thiếu đến `head` trên database đã cấu hình. |
@@ -41,6 +43,12 @@ Sau `make setup`, chạy `make test-postgres` để thử kết nối thật. L�
 | `RELIABILITY_DB_MAX_OVERFLOW` | 5 | Số kết nối bổ sung khi pool bận. Đặt 0 để tắt |
 | `RELIABILITY_DB_POOL_TIMEOUT` | 10 giây | Thời gian chờ khi đã dùng hết số kết nối cho phép |
 | `RELIABILITY_DB_CONNECT_TIMEOUT` | 5 giây | Thời gian chờ mở một kết nối mới |
+| `RELIABILITY_DB_STATEMENT_TIMEOUT` | 5 giây | Giới hạn mỗi câu lệnh PostgreSQL của ingest |
+| `RELIABILITY_DB_LOCK_TIMEOUT` | 1 giây | Giới hạn mỗi lần chờ khóa của ingest |
+
+Hai giới hạn cuối được đổi sang mili giây nguyên, tối thiểu 1 ms. Giới hạn chờ khóa phải nhỏ hơn giới hạn câu lệnh sau khi đổi. Tạo engine bằng `database_engine(settings, for_ingest=True)` và truyền engine cho `PostgresEventRepository(engine)`. Tái sử dụng pool trong suốt vòng đời ứng dụng. Alembic và engine mặc định giữ cấu hình timeout của máy chủ.
+
+`make explain-postgres` và `make benchmark-postgres` dùng fixture Docker riêng, chạy migration và tạo dữ liệu giả. Hai lệnh nằm ngoài CI và độc lập với URL trong `.env`. Xem [cách đọc số liệu](docs/phases/01-core/evidence-pr11-postgres.md) khi thay đổi truy vấn.
 
 Ví dụ kiểm tra một database đã cấu hình bằng truy vấn chỉ đọc.
 

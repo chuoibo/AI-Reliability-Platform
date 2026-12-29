@@ -27,6 +27,14 @@ class SaveResult(StrEnum):
     CAPACITY_EXCEEDED = "capacity_exceeded"
 
 
+class RepositoryError(Exception):
+    """Storage failed or returned inconsistent data."""
+
+
+class RepositoryUnavailable(RepositoryError):
+    """A transient failure. A write may already have committed."""
+
+
 class EventRepository(Protocol):
     async def save(self, event: Event, *, received_at: datetime) -> SaveResult:
         """Atomically check event identity, run consistency and capacity, in that order."""

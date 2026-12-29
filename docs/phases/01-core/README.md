@@ -155,7 +155,7 @@ Chạy `make test-postgres` với Docker để kiểm tra kết nối thật, t�
 
 [Migration 0001](../../../migrations/versions/0001_create_ingest_schema.py) tạo `ingest.runs` và `ingest.events`. Cùng lệnh `make test-postgres` kiểm tra nâng cấp lặp, hạ phiên bản, nâng lại và các ràng buộc trên database tạm. Xem [cách chạy Alembic](../../../CONTRIBUTING.md#migration-postgresql) và [ADR-0005](../../adr/0005-ingest-schema.md) về ID, lịch sử và ngày thực thi.
 
-API vẫn ghi vào RAM. Cần thêm adapter, kết nối FastAPI và kiểm thử khởi động lại trước khi công nhận khả năng lưu bền vững.
+[Adapter PostgreSQL](../../../src/reliability/ingest/adapters/postgres.py) đã dùng chung hợp đồng với kho RAM. Xem [quy tắc ghi đồng thời](../../adr/0006-postgres-event-repository.md) và [số liệu kiểm thử PR11](evidence-pr11-postgres.md). API vẫn ghi vào RAM. Bước tiếp theo là kết nối FastAPI và kiểm thử dữ liệu sau khi khởi động lại.
 
 ## Mẫu thiết kế · Ports and Adapters
 

@@ -17,7 +17,7 @@ from reliability.database.engine import database_engine
 
 
 @pytest.fixture(scope="session")
-def postgres_url() -> Iterator[SecretStr]:
+def postgres_container() -> Iterator[tuple[str, SecretStr]]:
     password = secrets.token_urlsafe(24)
     container = subprocess.check_output(
         [
@@ -51,9 +51,14 @@ def postgres_url() -> Iterator[SecretStr]:
         else:
             pytest.fail("PostgreSQL did not become ready within 30 seconds")
 
-        yield SecretStr(f"postgresql+asyncpg://postgres:{password}@{address}/postgres")
+        yield container, SecretStr(f"postgresql+asyncpg://postgres:{password}@{address}/postgres")
     finally:
         subprocess.run(["docker", "rm", "--force", "--volumes", container], check=True, timeout=15)
+
+
+@pytest.fixture(scope="session")
+def postgres_url(postgres_container: tuple[str, SecretStr]) -> SecretStr:
+    return postgres_container[1]
 
 
 @pytest.fixture(scope="module")
@@ -66,6 +71,8 @@ def postgres_database(postgres_url: SecretStr) -> Iterator[DatabaseSettings]:
         db_max_overflow=0,
         db_connect_timeout=5,
         db_pool_timeout=5,
+        db_statement_timeout=5,
+        db_lock_timeout=1,
     )
     name = "test_" + secrets.token_hex(8)
 
@@ -102,3 +109,11 @@ def migrate(
         )
 
     return run
+
+
+@pytest.fixture(scope="module")
+def migrated_database(
+    postgres_database: DatabaseSettings, migrate: Callable[..., str]
+) -> DatabaseSettings:
+    migrate("upgrade", "head")
+    return postgres_database

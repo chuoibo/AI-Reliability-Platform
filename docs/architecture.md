@@ -95,8 +95,9 @@ Mỗi tính năng sở hữu use case, quy tắc nghiệp vụ và adapter của
 - [ADR-0003 · Nền tảng và agent điều tra](adr/0003-investigation-runtime.md)
 - [ADR-0004 · Quản lý kết nối PostgreSQL](adr/0004-postgresql-connections.md)
 - [ADR-0005 · Lưu lần chạy và lịch sử sự kiện](adr/0005-ingest-schema.md)
+- [ADR-0006 · Ghi sự kiện đồng thời trên PostgreSQL](adr/0006-postgres-event-repository.md)
 
-Ở mốc 01.1, [`EventRepository`](../src/reliability/ingest/ports.py) định nghĩa ba thao tác bất đồng bộ để ghi, tra theo khóa sự kiện và liệt kê theo lần chạy. [Adapter RAM](../src/reliability/ingest/adapters/memory.py) lưu mỗi bản ghi theo `EventKey` và giữ danh sách các khóa đó theo `RunKey`. Một `asyncio.Lock` cho mỗi kho bảo vệ cả bước kiểm tra lẫn cập nhật hai chỉ mục trong cùng vòng lặp sự kiện. Khi thêm PostgreSQL ở 01.2, dùng lại [bộ kiểm thử hợp đồng lưu trữ](../tests/contract/test_event_repository.py).
+[`EventRepository`](../src/reliability/ingest/ports.py) định nghĩa ba thao tác bất đồng bộ để ghi, tra theo khóa sự kiện và liệt kê theo lần chạy. [Adapter RAM](../src/reliability/ingest/adapters/memory.py) dùng `asyncio.Lock` trong một tiến trình. [Adapter PostgreSQL](../src/reliability/ingest/adapters/postgres.py) dùng transaction, khóa duy nhất và khóa dòng run để phối hợp giữa các kết nối. Hai adapter dùng chung [bộ kiểm thử hợp đồng lưu trữ](../tests/contract/test_event_repository.py). Factory của FastAPI hiện vẫn chọn RAM.
 
 | Đường dẫn tính từ gốc repo | Mốc | Phần việc và giới hạn |
 |---|---|---|

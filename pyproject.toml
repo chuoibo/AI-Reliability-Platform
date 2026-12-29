@@ -48,6 +48,9 @@ files = ["src", "tests", "migrations"]
 init_typed = true
 
 [tool.pytest.ini_options]
-addopts = "--import-mode=importlib -ra -m 'not postgres'"
-markers = ["postgres: run against an isolated PostgreSQL container with make test-postgres"]
+addopts = "--import-mode=importlib -ra -m 'not postgres and not performance'"
+markers = [
+    "postgres: run against an isolated PostgreSQL container with make test-postgres",
+    "performance: opt-in PostgreSQL query plans and load tests",
+]
 testpaths = ["tests"]

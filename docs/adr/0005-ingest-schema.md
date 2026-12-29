@@ -21,7 +21,7 @@ Một run có thể giữ nhiều event. Khóa ngoại `(project_key, workload_k
 
 ID v1 có thể dài hơn [giới hạn một phần tử B-tree](https://www.postgresql.org/docs/16/btree-intro.html). [StorageID](../../src/reliability/ingest/adapters/types.py) giữ nguyên byte UTF-8 trong `BYTEA`, kể cả NUL và các cách biểu diễn Unicode khác nhau. PostgreSQL tạo từng cột `*_key` bằng [`sha256`](https://www.postgresql.org/docs/16/functions-binarystring.html) trên byte tương ứng. Mỗi khóa dài 32 byte, độc lập với độ dài ID. Các ID gốc vẫn là căn cứ đối chiếu.
 
-Repository ở PR11 phải so khớp ID gốc sau khi tra khóa, kể cả lúc kiểm tra bản ghi trùng. Nếu hai ID khác nhau cho cùng khóa, dừng thao tác và báo lỗi lưu trữ, tránh trả dữ liệu của ID khác. Chi phí của lựa chọn này là thêm dung lượng cho các cột khóa và thêm bước giải mã khi đọc ID bằng SQL trực tiếp.
+[Repository](0006-postgres-event-repository.md) so khớp ID gốc sau khi tra khóa, kể cả lúc kiểm tra bản ghi trùng. Nếu hai ID khác nhau cho cùng khóa, dừng thao tác và báo lỗi lưu trữ, tránh trả dữ liệu của ID khác. Chi phí của lựa chọn này là thêm dung lượng cho các cột khóa và thêm bước giải mã khi đọc ID bằng SQL trực tiếp.
 
 ### Thời gian và lịch sử
 
@@ -46,9 +46,9 @@ Vì [JSONB loại ký tự NUL](https://www.postgresql.org/docs/16/datatype-json
 
 ## Trách nhiệm khi tích hợp
 
-- PR11 sẽ khóa dòng run trong transaction, kiểm tra task và release, cấp thứ tự ghi, thêm sự kiện và cập nhật giờ bắt đầu sớm nhất, giờ kết thúc muộn nhất. Chỉ hai cột này quyết định `run_at`. Việc ghi event riêng lẻ bằng SQL không tự cập nhật chúng.
-- Repository sẽ giữ lịch sử bằng cách chỉ thêm event. Dữ liệu gửi lại cùng khóa cần so nội dung chuẩn hóa để phân biệt bản lặp và xung đột. Một nhãn mới có ID mới. Ràng buộc khóa duy nhất tự nó chưa thực hiện các quy tắc này.
-- API chưa kết nối hai bảng. Cần kiểm chứng transaction đồng thời, lọc theo thời gian và phục hồi sau restart ở các bước tiếp theo.
+- Repository khóa dòng run có sẵn trong transaction, kiểm tra task và release, cấp thứ tự ghi, thêm sự kiện và cập nhật giờ bắt đầu sớm nhất, giờ kết thúc muộn nhất. Chỉ hai cột này quyết định `run_at`. Việc ghi event riêng lẻ bằng SQL không tự cập nhật chúng.
+- Repository giữ lịch sử bằng cách chỉ thêm event. Dữ liệu gửi lại cùng khóa cần so nội dung chuẩn hóa để phân biệt bản lặp và xung đột. Một nhãn mới có ID mới. Ràng buộc khóa duy nhất tự nó chưa thực hiện các quy tắc này.
+- API chưa kết nối hai bảng. Cần kiểm chứng lọc theo thời gian và phục hồi sau restart ở các bước tiếp theo.
 
 ## Kiểm chứng
 

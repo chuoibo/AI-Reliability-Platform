@@ -1,5 +1,6 @@
 .PHONY: setup dev demo format lint typecheck test test-postgres check build export-contracts
 .PHONY: db-upgrade db-current db-history db-check
+.PHONY: benchmark-postgres explain-postgres
 
 PYTHON_DIRS := src tests migrations
 
@@ -32,6 +33,12 @@ test:
 test-postgres:
 	uv run --locked pytest -m postgres
 
+benchmark-postgres:
+	uv run --locked pytest -q -s -m performance tests/performance/test_benchmark.py
+
+explain-postgres:
+	uv run --locked pytest -q -s -m performance tests/performance/test_explain.py
+
 db-upgrade:
 	uv run --locked alembic upgrade head
 
@@ -58,6 +65,6 @@ build:
 	UV_PROJECT_ENVIRONMENT="$$tmp/venv" uv sync --locked --no-dev --no-install-project; \
 	uv pip install --python "$$python" --no-deps "$$tmp"/*.whl; \
 	uv pip check --python "$$python"; \
-	"$$python" -I -c 'from reliability.api.app import create_app; import reliability.database.engine, reliability.ingest.adapters.tables; create_app()'; \
+	"$$python" -I -c 'from reliability.api.app import create_app; import reliability.database.engine, reliability.ingest.adapters.postgres; create_app()'; \
 	mkdir -p dist; \
 	mv "$$tmp"/*.whl dist/

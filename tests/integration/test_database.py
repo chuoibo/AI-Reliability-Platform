@@ -23,6 +23,8 @@ def settings(url: SecretStr) -> DatabaseSettings:
         db_max_overflow=0,
         db_pool_timeout=0.1,
         db_connect_timeout=1,
+        db_statement_timeout=5,
+        db_lock_timeout=1,
     )
 
 
@@ -94,3 +96,15 @@ async def test_context_closes_physical_connections(postgres_url: SecretStr, fail
                     raise RuntimeError("synthetic failure")
             assert not driver.is_closed()
     assert driver.is_closed()
+
+
+@pytest.mark.postgres
+@pytest.mark.parametrize("for_ingest", [False, True])
+async def test_only_ingest_connections_set_timeouts(
+    postgres_url: SecretStr, for_ingest: bool
+) -> None:
+    config = settings(postgres_url)
+    async with database_engine(config, for_ingest=for_ingest) as engine, engine.connect() as conn:
+        assert await conn.scalar(text("SHOW statement_timeout")) == ("5s" if for_ingest else "0")
+        assert await conn.scalar(text("SHOW lock_timeout")) == ("1s" if for_ingest else "0")
+        assert await conn.scalar(text("SHOW transaction_isolation")) == "read committed"
