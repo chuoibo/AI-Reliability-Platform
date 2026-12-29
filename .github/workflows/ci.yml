@@ -32,7 +32,7 @@ jobs:
       - name: Run Ruff, mypy and pytest
         run: make check
 
-      - name: Test the connection pool against PostgreSQL 16
+      - name: Test the pool, migrations and ingest schema against PostgreSQL 16
         run: make test-postgres
 
       - name: Build and verify the wheel in an isolated environment

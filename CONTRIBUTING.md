@@ -15,7 +15,11 @@ Chạy ở gốc repo với Git, GNU Make và uv. Dùng Python 3.13, uv có th�
 | `make lint` | Kiểm tra quy tắc Ruff. |
 | `make typecheck` | Chạy mypy strict. |
 | `make test` | Chạy các ca pytest không cần Docker. Dùng `uv run --locked pytest -k tên_test` để chọn một nhóm khi phát triển. |
-| `make test-postgres` | Chạy riêng các ca đánh dấu `postgres` trên PostgreSQL 16 tạm. Cần Docker đang chạy. |
+| `make test-postgres` | Kiểm tra pool, migration và ràng buộc dữ liệu trên PostgreSQL 16 tạm. Cần Docker đang chạy. |
+| `make db-history` | Xem lịch sử các revision trong repo, dùng được khi chưa cấu hình database. |
+| `make db-current` | Xem revision hiện tại của database đã cấu hình. |
+| `make db-upgrade` | Áp dụng các migration còn thiếu đến `head` trên database đã cấu hình. |
+| `make db-check` | So sánh schema `ingest` với metadata hiện tại bằng Alembic. |
 | `make export-contracts` | Sinh lại [JSON Schema v1](contracts/events/v1/event.schema.json) sau khi thay đổi model đầu vào. Review và commit schema cùng code. |
 | `make check` | Kiểm tra định dạng, lint, kiểu dữ liệu và `make test`. Không cần Docker. |
 | `make build` | Tạo wheel tại `dist/` và kiểm tra import từ bản đã đóng gói. |
@@ -57,6 +61,26 @@ PY
 ```
 
 Kết quả mong đợi là `1`. `make dev` và `make demo` vẫn dùng RAM ngay cả khi có `.env`. Xem [ADR-0004](docs/adr/0004-postgresql-connections.md) về giới hạn pool và vòng đời kết nối.
+
+## Migration PostgreSQL
+
+Alembic nằm trong nhóm dependency phát triển. Chạy các lệnh từ gốc repo sau `make setup`. Để thử trọn chu trình trên database tạm, chỉ cần `make test-postgres`. Các bài thử tạo và xóa database riêng trong container, độc lập với cấu hình của người phát triển.
+
+Để áp dụng migration thủ công, chọn một database PostgreSQL 16 riêng cho dự án và cấu hình [kết nối](#kết-nối-postgresql). Tài khoản cần quyền tạo schema và tạo bảng phiên bản trong `public`. Kiểm tra đích kết nối trước khi chạy `make db-upgrade` vì lệnh sẽ sửa database đó.
+
+```bash
+make db-history
+make db-current
+make db-upgrade
+make db-current
+make db-check
+```
+
+Trên database mới, lần xem đầu có thể chưa hiện revision. Sau nâng cấp, `db-current` hiển thị `0001 (head)` và `db-check` báo `No new upgrade operations detected.` Chạy lại `db-upgrade` ở cùng revision giữ nguyên dữ liệu. Xem DDL trước khi áp dụng bằng `uv run --locked alembic upgrade head --sql`.
+
+**Hạ về `base` sẽ xóa cả hai bảng và dữ liệu của chúng.** Chỉ thử trên database có thể bỏ đi. `make test-postgres` tự chạy bước này. Không có migration tự động khi mở FastAPI.
+
+Khi đổi [định nghĩa bảng](src/reliability/ingest/adapters/tables.py), thêm revision mới trong `migrations/versions/`. Giữ DDL của mỗi revision độc lập với code ứng dụng. Review cả hai chiều nâng và hạ, bổ sung test trực tiếp cho ràng buộc `CHECK` và cột tính toán vì `db-check` chỉ kiểm tra các khác biệt Alembic phát hiện được. Xem [ADR-0005](docs/adr/0005-ingest-schema.md) về khóa và thứ tự ghi.
 
 ## Thêm tính năng theo từng bước
 

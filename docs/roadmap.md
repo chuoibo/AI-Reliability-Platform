@@ -2,7 +2,7 @@
 
 [Trang đầu](../README.md) · [Kiến trúc](architecture.md) · [AWS và CI/CD](delivery.md)
 
-**Trạng thái hiện tại** · [Mốc 01.1](phases/01-core/specification.md) đã đạt [A01–A04 trên máy](phases/01-core/evidence-a01-a04.md) qua HTTP với kho RAM. Dùng `make demo` để chạy lại. Mốc 01.2 đã có [kết nối PostgreSQL](adr/0004-postgresql-connections.md). Các bước tiếp theo gồm migration, lưu sự kiện qua API và kiểm tra dữ liệu sau khi khởi động lại. Trước khi mở truy cập bên ngoài cần xác thực nguồn, phân quyền, giới hạn lưu lượng và bảo vệ đường truyền.
+**Trạng thái hiện tại** · [Mốc 01.1](phases/01-core/specification.md) đã đạt [A01–A04 trên máy](phases/01-core/evidence-a01-a04.md) qua HTTP với kho RAM. Dùng `make demo` để chạy lại. Mốc 01.2 đã có [kết nối PostgreSQL](adr/0004-postgresql-connections.md) và [migration đầu tiên cho runs và events](adr/0005-ingest-schema.md). Tiếp theo là adapter PostgreSQL, tích hợp API, truy vấn lịch sử và kiểm tra dữ liệu sau khi khởi động lại. Trước khi mở truy cập bên ngoài cần xác thực nguồn, phân quyền, giới hạn lưu lượng và bảo vệ đường truyền.
 
 [Đặc tả phạm vi và mức tải thử](scope-of-work.md) · [Ma trận yêu cầu và ca kiểm tra](acceptance.md)
 

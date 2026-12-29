@@ -1,4 +1,7 @@
 .PHONY: setup dev demo format lint typecheck test test-postgres check build export-contracts
+.PHONY: db-upgrade db-current db-history db-check
+
+PYTHON_DIRS := src tests migrations
 
 setup:
 	uv sync --locked
@@ -15,10 +18,10 @@ demo:
 	uv run --locked pytest -q -s --tb=short tests/scenarios/test_ingest_demo.py
 
 format:
-	uv run --locked ruff format src tests
+	uv run --locked ruff format $(PYTHON_DIRS)
 
 lint:
-	uv run --locked ruff check src tests
+	uv run --locked ruff check $(PYTHON_DIRS)
 
 typecheck:
 	uv run --locked mypy
@@ -29,8 +32,20 @@ test:
 test-postgres:
 	uv run --locked pytest -m postgres
 
+db-upgrade:
+	uv run --locked alembic upgrade head
+
+db-current:
+	uv run --locked alembic current
+
+db-history:
+	uv run --locked alembic history
+
+db-check:
+	uv run --locked alembic check
+
 check: lint typecheck test
-	uv run --locked ruff format --check src tests
+	uv run --locked ruff format --check $(PYTHON_DIRS)
 
 # Verify exactly the new wheel with only the locked runtime dependencies.
 build:
@@ -43,6 +58,6 @@ build:
 	UV_PROJECT_ENVIRONMENT="$$tmp/venv" uv sync --locked --no-dev --no-install-project; \
 	uv pip install --python "$$python" --no-deps "$$tmp"/*.whl; \
 	uv pip check --python "$$python"; \
-	"$$python" -I -c 'from reliability.api.app import create_app; import reliability.database.engine; create_app()'; \
+	"$$python" -I -c 'from reliability.api.app import create_app; import reliability.database.engine, reliability.ingest.adapters.tables; create_app()'; \
 	mkdir -p dist; \
 	mv "$$tmp"/*.whl dist/

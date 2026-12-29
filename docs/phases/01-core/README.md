@@ -153,7 +153,9 @@ Với cùng tiêu chí và phiên bản, một nguồn có thể cung cấp đi�
 
 Chạy `make test-postgres` với Docker để kiểm tra kết nối thật, tái sử dụng kết nối, thay kết nối đã ngắt, giới hạn pool và đóng kết nối cả khi có lỗi. [Hướng dẫn phát triển](../../../CONTRIBUTING.md#kết-nối-postgresql) mô tả cách cấu hình thủ công. Xem [ADR-0004](../../adr/0004-postgresql-connections.md) về vòng đời của engine.
 
-Đây là bước đầu của 01.2. API vẫn ghi vào RAM. Cần thêm migration, adapter và kiểm thử khởi động lại trước khi công nhận khả năng lưu bền vững.
+[Migration 0001](../../../migrations/versions/0001_create_ingest_schema.py) tạo `ingest.runs` và `ingest.events`. Cùng lệnh `make test-postgres` kiểm tra nâng cấp lặp, hạ phiên bản, nâng lại và các ràng buộc trên database tạm. Xem [cách chạy Alembic](../../../CONTRIBUTING.md#migration-postgresql) và [ADR-0005](../../adr/0005-ingest-schema.md) về ID, lịch sử và ngày thực thi.
+
+API vẫn ghi vào RAM. Cần thêm adapter, kết nối FastAPI và kiểm thử khởi động lại trước khi công nhận khả năng lưu bền vững.
 
 ## Mẫu thiết kế · Ports and Adapters
 

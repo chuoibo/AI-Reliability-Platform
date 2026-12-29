@@ -27,7 +27,7 @@ make dev
 
 Mở [Swagger UI](http://127.0.0.1:8000/docs). Gửi mẫu có sẵn ở `POST /v1/events` rồi dùng `GET /v1/workloads/{workload_id}/runs/{run_id}` với `rag-chatbot` và `run-001`. Nhấn Ctrl+C để dừng server. Xem [OpenAPI JSON](http://127.0.0.1:8000/openapi.json) hoặc [chạy thử bảy JSON mẫu bằng Python](contracts/events/v1/README.md).
 
-Để kiểm tra [kết nối PostgreSQL ở 01.2](CONTRIBUTING.md#kết-nối-postgresql), chạy `make test-postgres` khi Docker đang hoạt động. Lệnh này tạo và thu hồi một database tạm. API vẫn lưu sự kiện trong RAM.
+Để kiểm tra [kết nối và migration PostgreSQL ở 01.2](CONTRIBUTING.md#migration-postgresql), chạy `make test-postgres` khi Docker đang hoạt động. Lệnh này dùng container tạm để kiểm tra hai bảng `ingest.runs` và `ingest.events` rồi thu hồi tài nguyên. API vẫn lưu sự kiện trong RAM.
 
 Dùng `make build` để tạo wheel trong `dist/` và kiểm tra ứng dụng trong môi trường chỉ có các thư viện runtime. [GitHub Actions](.github/workflows/ci.yml) chạy `make setup`, `make check`, `make test-postgres` và `make build` cho mỗi pull request và khi push vào `main`. Xem [hướng dẫn đóng góp](CONTRIBUTING.md) để thêm feature và chạy từng lệnh kiểm tra.
 

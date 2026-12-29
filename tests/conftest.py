@@ -1,13 +1,19 @@
 """Opt-in PostgreSQL fixtures for integration and storage contract tests."""
 
+import asyncio
 import os
 import secrets
 import subprocess
+import sys
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from pathlib import Path
 
 import pytest
 from pydantic import SecretStr
+
+from reliability.config import DatabaseSettings
+from reliability.database.engine import database_engine
 
 
 @pytest.fixture(scope="session")
@@ -48,3 +54,51 @@ def postgres_url() -> Iterator[SecretStr]:
         yield SecretStr(f"postgresql+asyncpg://postgres:{password}@{address}/postgres")
     finally:
         subprocess.run(["docker", "rm", "--force", "--volumes", container], check=True, timeout=15)
+
+
+@pytest.fixture(scope="module")
+def postgres_database(postgres_url: SecretStr) -> Iterator[DatabaseSettings]:
+    """Give migration tests a database separate from data and pool tests."""
+    admin = DatabaseSettings(
+        _env_file=None,
+        database_url=postgres_url,
+        db_pool_size=2,
+        db_max_overflow=0,
+        db_connect_timeout=5,
+        db_pool_timeout=5,
+    )
+    name = "test_" + secrets.token_hex(8)
+
+    async def execute(sql: str) -> None:
+        async with database_engine(admin) as engine, engine.connect() as connection:
+            await connection.execution_options(isolation_level="AUTOCOMMIT")
+            await connection.exec_driver_sql(sql)
+
+    base = postgres_url.get_secret_value().rsplit("/", 1)[0]
+    asyncio.run(execute(f"CREATE DATABASE {name}"))
+    try:
+        yield admin.model_copy(update={"database_url": SecretStr(f"{base}/{name}")})
+    finally:
+        asyncio.run(execute(f"DROP DATABASE {name}"))
+
+
+@pytest.fixture(scope="module")
+def migrate(
+    postgres_database: DatabaseSettings, tmp_path_factory: pytest.TempPathFactory
+) -> Callable[..., str]:
+    """Run the real Alembic entry point with only the disposable database as its target."""
+    config = Path(__file__).resolve().parents[1] / "alembic.ini"
+    workdir = tmp_path_factory.mktemp("alembic")  # Never load the developer's .env.
+
+    def run(*args: str) -> str:
+        env = {k: v for k, v in os.environ.items() if not k.upper().startswith("RELIABILITY_")}
+        env["RELIABILITY_DATABASE_URL"] = postgres_database.database_url.get_secret_value()
+        return subprocess.check_output(
+            [sys.executable, "-m", "alembic", "-c", str(config), *args],
+            cwd=workdir,
+            env=env,
+            text=True,
+            timeout=30,
+        )
+
+    return run
